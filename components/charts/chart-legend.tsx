@@ -1,4 +1,5 @@
 import type { ChartDatum } from "@/components/charts/types";
+import { cn } from "@/lib/cn";
 
 interface LegendItem extends Omit<ChartDatum, "value"> {
   /** Shown after the label as "Label: value". Leave out for a label-only legend. */
@@ -7,11 +8,18 @@ interface LegendItem extends Omit<ChartDatum, "value"> {
 
 interface ChartLegendProps {
   items: LegendItem[];
+  /** Centre the items under the chart instead of aligning them left. */
+  centered?: boolean;
 }
 
-export function ChartLegend({ items }: ChartLegendProps) {
+export function ChartLegend({ items, centered = false }: ChartLegendProps) {
   return (
-    <ul className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-neutral-600">
+    <ul
+      className={cn(
+        "flex flex-wrap gap-x-4 gap-y-2 text-xs text-neutral-600",
+        centered && "justify-center",
+      )}
+    >
       {items.map((item) => (
         <li key={item.label} className="flex items-center gap-1.5">
           <span

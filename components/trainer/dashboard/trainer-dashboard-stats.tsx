@@ -176,7 +176,7 @@ export function TrainerDashboardStats({ data }: TrainerDashboardStatsProps) {
             className="mx-auto size-44"
           />
           <div className="mt-5">
-            <ChartLegend items={[...PROGRESS_BANDS]} />
+            <ChartLegend items={[...PROGRESS_BANDS]} centered />
           </div>
         </StatCard>
       ))}

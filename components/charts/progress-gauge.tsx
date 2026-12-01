@@ -1,6 +1,6 @@
 const SIZE = 120;
 const CENTER = SIZE / 2;
-const STROKE_WIDTH = 9;
+const STROKE_WIDTH = 7;
 const RADIUS = (SIZE - STROKE_WIDTH) / 2;
 /** The arc covers 270 degrees and is open at the bottom. */
 const SWEEP_DEGREES = 270;
