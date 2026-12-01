@@ -15,7 +15,17 @@ export interface NavItem {
   /** First breadcrumb shown before the label, e.g. "Dashboards / Dashboard". */
   breadcrumbParent?: string;
   /** When set, the item shows a chevron and expands to list these links. */
-  children?: Pick<NavItem, "label" | "href">[];
+  children?: NavLink[];
+  /**
+   * Pages that belong to this item but are not listed in the sidebar.
+   * The item stays highlighted on them and they get their own breadcrumb.
+   */
+  subPages?: NavLink[];
+}
+
+export interface NavLink {
+  label: string;
+  href: string;
 }
 
 export interface UserMenuItem {

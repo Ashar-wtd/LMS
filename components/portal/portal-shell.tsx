@@ -1,11 +1,9 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import { useCallback, useState, type ReactNode } from "react";
 import { Sidebar } from "@/components/portal/sidebar";
 import { Topbar } from "@/components/portal/topbar";
 import { cn } from "@/lib/cn";
-import { getBreadcrumbs } from "@/lib/navigation";
 import type { NavItem, PortalUser, UserMenuItem } from "@/types/navigation";
 
 interface PortalShellProps {
@@ -22,7 +20,6 @@ export function PortalShell({
   user,
   children,
 }: PortalShellProps) {
-  const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
@@ -52,7 +49,7 @@ export function PortalShell({
 
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar
-          breadcrumbs={getBreadcrumbs(navItems, pathname)}
+          navItems={navItems}
           user={user}
           userMenuItems={userMenuItems}
           onOpenMobileNav={() => setMobileNavOpen(true)}

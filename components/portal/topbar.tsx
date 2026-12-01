@@ -1,19 +1,21 @@
+import { Suspense } from "react";
 import { Bell, Mail, Menu } from "lucide-react";
 import { AccountSearch } from "@/components/portal/account-search";
-import { Breadcrumbs } from "@/components/portal/breadcrumbs";
+import { CurrentBreadcrumbs } from "@/components/portal/current-breadcrumbs";
 import { IconBadgeButton } from "@/components/portal/icon-badge-button";
 import { UserMenu } from "@/components/portal/user-menu";
-import type { PortalUser, UserMenuItem } from "@/types/navigation";
+import type { NavItem, PortalUser, UserMenuItem } from "@/types/navigation";
 
 interface TopbarProps {
-  breadcrumbs: string[];
+  /** Used to work out the breadcrumbs for the current page. */
+  navItems: NavItem[];
   user: PortalUser;
   userMenuItems: UserMenuItem[];
   onOpenMobileNav: () => void;
 }
 
 export function Topbar({
-  breadcrumbs,
+  navItems,
   user,
   userMenuItems,
   onOpenMobileNav,
@@ -29,7 +31,10 @@ export function Topbar({
         >
           <Menu className="size-5" aria-hidden="true" />
         </button>
-        <Breadcrumbs items={breadcrumbs} />
+        {/* Breadcrumbs depend on the URL. See the note in sidebar.tsx. */}
+        <Suspense fallback={null}>
+          <CurrentBreadcrumbs navItems={navItems} />
+        </Suspense>
       </div>
 
       <div className="flex items-center gap-2">

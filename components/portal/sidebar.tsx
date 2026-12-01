@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import {
   ChevronRight,
   MessagesSquare,
@@ -32,8 +32,8 @@ export function Sidebar({
   onNavigate,
   className,
 }: SidebarProps) {
-  const pathname = usePathname();
   const labelClass = cn("truncate", collapsed && "lg:sr-only");
+  const navListProps = { items, collapsed, labelClass, onNavigate };
 
   return (
     <aside
@@ -74,18 +74,14 @@ export function Sidebar({
       </div>
 
       <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 py-4">
-        <ul className="space-y-1">
-          {items.map((item) => (
-            <SidebarItem
-              key={item.href}
-              item={item}
-              active={isNavItemActive(item, pathname)}
-              collapsed={collapsed}
-              labelClass={labelClass}
-              onNavigate={onNavigate}
-            />
-          ))}
-        </ul>
+        {/*
+          The active item depends on the URL. On pages whose URL is only known
+          at request time, Next.js needs that part inside Suspense, and shows
+          the list without a highlight until the URL is available.
+        */}
+        <Suspense fallback={<SidebarNavList {...navListProps} pathname="" />}>
+          <CurrentSidebarNavList {...navListProps} />
+        </Suspense>
       </nav>
 
       <div className="p-3">
@@ -100,6 +96,40 @@ export function Sidebar({
       </div>
     </aside>
   );
+}
+
+interface SidebarNavListProps {
+  items: NavItem[];
+  collapsed: boolean;
+  labelClass: string;
+  onNavigate?: () => void;
+  /** Current URL path, used to highlight the active item. */
+  pathname: string;
+}
+
+function SidebarNavList({
+  items,
+  pathname,
+  ...itemProps
+}: SidebarNavListProps) {
+  return (
+    <ul className="space-y-1">
+      {items.map((item) => (
+        <SidebarItem
+          key={item.href}
+          item={item}
+          active={isNavItemActive(item, pathname)}
+          {...itemProps}
+        />
+      ))}
+    </ul>
+  );
+}
+
+/** SidebarNavList for the page the user is on. */
+function CurrentSidebarNavList(props: Omit<SidebarNavListProps, "pathname">) {
+  const pathname = usePathname();
+  return <SidebarNavList {...props} pathname={pathname} />;
 }
 
 interface SidebarItemProps {

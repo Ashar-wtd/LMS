@@ -1,8 +1,18 @@
-import type { NavItem } from "@/types/navigation";
+import type { NavItem, NavLink } from "@/types/navigation";
 
-/** True when the current path is the item's page or a page beneath it. */
+/** True when `pathname` is the link's page or a page beneath it. */
+function isWithin(link: NavLink, pathname: string): boolean {
+  return pathname === link.href || pathname.startsWith(`${link.href}/`);
+}
+
+/** The sub-page of `item` that the current path is on, if any. */
+function findSubPage(item: NavItem, pathname: string): NavLink | undefined {
+  return item.subPages?.find((subPage) => isWithin(subPage, pathname));
+}
+
+/** True when the current path is the item's page, a page beneath it or one of its sub-pages. */
 export function isNavItemActive(item: NavItem, pathname: string): boolean {
-  return pathname === item.href || pathname.startsWith(`${item.href}/`);
+  return isWithin(item, pathname) || findSubPage(item, pathname) !== undefined;
 }
 
 /** Breadcrumb labels for the current path, e.g. ["Dashboards", "Dashboard"]. */
@@ -10,7 +20,8 @@ export function getBreadcrumbs(items: NavItem[], pathname: string): string[] {
   const active = items.find((item) => isNavItemActive(item, pathname));
   if (!active) return [];
 
+  const current = findSubPage(active, pathname)?.label ?? active.label;
   return active.breadcrumbParent
-    ? [active.breadcrumbParent, active.label]
-    : [active.label];
+    ? [active.breadcrumbParent, current]
+    : [current];
 }

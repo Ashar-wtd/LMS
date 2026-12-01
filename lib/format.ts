@@ -3,3 +3,10 @@ export function formatShortDate(iso: string): string {
   const [year, month, day] = iso.split("-");
   return `${day}/${month}/${year}`;
 }
+
+/** "2025-02-07T08:15" becomes "07/02/25 08:15". */
+export function formatShortDateTime(iso: string): string {
+  const [date, time] = iso.split("T");
+  const [year, month, day] = date.split("-");
+  return `${day}/${month}/${year.slice(2)} ${time.slice(0, 5)}`;
+}

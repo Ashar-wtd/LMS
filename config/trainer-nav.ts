@@ -6,6 +6,9 @@ export const TRAINER_NAV_ITEMS: NavItem[] = [
     href: "/trainer/dashboard",
     icon: "dashboard",
     breadcrumbParent: "Dashboards",
+    subPages: [
+      { label: "Learner Forms", href: "/trainer/forms/learner-forms" },
+    ],
   },
   {
     label: "Tasks",
