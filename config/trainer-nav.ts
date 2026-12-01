@@ -26,7 +26,12 @@ export const TRAINER_NAV_ITEMS: NavItem[] = [
     breadcrumbParent: "Dashboards",
     breadcrumbLabel: "Course",
   },
-  { label: "Message", href: "/trainer/messages", icon: "message" },
+  {
+    label: "Message",
+    href: "/trainer/messages",
+    icon: "message",
+    breadcrumbParent: "Dashboards",
+  },
   { label: "Reports", href: "/trainer/reports", icon: "reports" },
   { label: "Resources", href: "/trainer/resources", icon: "resources" },
   { label: "Help Centre", href: "/trainer/help", icon: "help" },
