@@ -20,7 +20,10 @@ export function getBreadcrumbs(items: NavItem[], pathname: string): string[] {
   const active = items.find((item) => isNavItemActive(item, pathname));
   if (!active) return [];
 
-  const current = findSubPage(active, pathname)?.label ?? active.label;
+  const current =
+    findSubPage(active, pathname)?.label ??
+    active.breadcrumbLabel ??
+    active.label;
   return active.breadcrumbParent
     ? [active.breadcrumbParent, current]
     : [current];

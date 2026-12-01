@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
-import { ChevronDown, Funnel, Search } from "lucide-react";
+import { Funnel, Search } from "lucide-react";
+import { InlineSelect } from "@/components/ui/inline-select";
 import { useFocusShortcut } from "@/hooks/use-focus-shortcut";
 import type { CohortOption } from "@/types/cohort";
 import type { LearnerFilters } from "@/types/learner-dashboard";
@@ -46,32 +47,18 @@ export function LearnerFiltersBar({
       className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3"
     >
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-        <div className="flex items-center gap-2">
-          <label htmlFor="learner-cohort" className="text-xs text-neutral-900">
-            Cohort:
-          </label>
-          <div className="relative">
-            <select
-              id="learner-cohort"
-              value={draft.cohortId}
-              onChange={(event) =>
-                setDraft({ ...draft, cohortId: event.target.value })
-              }
-              className={`${fieldClass} appearance-none pl-2.5 pr-7`}
-            >
-              <option value="">Any cohort</option>
-              {cohorts.map((cohort) => (
-                <option key={cohort.id} value={cohort.id}>
-                  {cohort.name}
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              aria-hidden="true"
-              className="pointer-events-none absolute right-2 top-1/2 size-3.5 -translate-y-1/2 text-neutral-500"
-            />
-          </div>
-        </div>
+        <InlineSelect
+          label="Cohort:"
+          value={draft.cohortId}
+          onChange={(cohortId) => setDraft({ ...draft, cohortId })}
+          options={[
+            { value: "", label: "Any cohort" },
+            ...cohorts.map((cohort) => ({
+              value: cohort.id,
+              label: cohort.name,
+            })),
+          ]}
+        />
 
         <div className="flex items-center gap-2">
           <label htmlFor="learner-date" className="text-xs text-neutral-900">

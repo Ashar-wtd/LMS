@@ -14,6 +14,8 @@ export interface NavItem {
   icon: NavIconName;
   /** First breadcrumb shown before the label, e.g. "Dashboards / Dashboard". */
   breadcrumbParent?: string;
+  /** Breadcrumb text for this page, when it differs from the sidebar label. */
+  breadcrumbLabel?: string;
   /** When set, the item shows a chevron and expands to list these links. */
   children?: NavLink[];
   /**

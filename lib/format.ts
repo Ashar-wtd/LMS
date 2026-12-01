@@ -10,3 +10,9 @@ export function formatShortDateTime(iso: string): string {
   const [year, month, day] = date.split("-");
   return `${day}/${month}/${year.slice(2)} ${time.slice(0, 5)}`;
 }
+
+/** "2024-12-19T01:59" becomes "19/12/2024 01:59". */
+export function formatDateTime(iso: string): string {
+  const [date, time] = iso.split("T");
+  return `${formatShortDate(date)} ${time.slice(0, 5)}`;
+}
