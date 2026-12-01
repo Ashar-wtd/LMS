@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { TrainerDashboardStats } from "@/components/trainer/dashboard/trainer-dashboard-stats";
-import {
-  LearnerActivityForm,
-  type CohortOption,
-} from "@/components/trainer/learner-activity-form";
+import { LearnerActivityForm } from "@/components/trainer/learner-activity-form";
+import { LearnerDashboard } from "@/components/trainer/learner-dashboard/learner-dashboard";
 import { CollapsibleSection } from "@/components/ui/collapsible-section";
+import { getLearnerProgress } from "@/lib/mock/learner-dashboard";
 import { getTrainerDashboardData } from "@/lib/mock/trainer-dashboard";
+import type { CohortOption } from "@/types/cohort";
 
 export const metadata: Metadata = {
   title: "Trainer Dashboard",
@@ -14,11 +14,11 @@ export const metadata: Metadata = {
 // TODO: load the trainer's cohorts from the API.
 const cohorts: CohortOption[] = [];
 
-/** Sections shown collapsed in the design. Their content is not designed yet. */
-const PENDING_SECTIONS = ["Learner Dashboard", "Forms & Templates"];
-
 export default async function TrainerDashboardPage() {
-  const dashboard = await getTrainerDashboardData();
+  const [dashboard, learners] = await Promise.all([
+    getTrainerDashboardData(),
+    getLearnerProgress(),
+  ]);
 
   return (
     <div className="space-y-5">
@@ -33,13 +33,16 @@ export default async function TrainerDashboardPage() {
         <TrainerDashboardStats data={dashboard} />
       </CollapsibleSection>
 
-      {PENDING_SECTIONS.map((title) => (
-        <CollapsibleSection key={title} title={title}>
-          <p className="text-sm text-neutral-500">
-            Content for this section will be added here.
-          </p>
-        </CollapsibleSection>
-      ))}
+      <CollapsibleSection title="Learner Dashboard">
+        <LearnerDashboard learners={learners} cohorts={cohorts} />
+      </CollapsibleSection>
+
+      {/* The content of this section is not designed yet. */}
+      <CollapsibleSection title="Forms & Templates">
+        <p className="text-sm text-neutral-500">
+          Content for this section will be added here.
+        </p>
+      </CollapsibleSection>
     </div>
   );
 }

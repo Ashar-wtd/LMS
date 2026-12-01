@@ -1,23 +1,14 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { Search } from "lucide-react";
+import { useFocusShortcut } from "@/hooks/use-focus-shortcut";
 
 /** Top bar search field. Ctrl+K (or Cmd+K on Mac) moves focus to it. */
 export function AccountSearch() {
   const inputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    function handleKeyDown(event: KeyboardEvent) {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        inputRef.current?.focus();
-      }
-    }
-
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, []);
+  useFocusShortcut(inputRef, "k");
 
   return (
     <form role="search" className="relative hidden md:block">

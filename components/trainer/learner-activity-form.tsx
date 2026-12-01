@@ -1,9 +1,5 @@
 import { ArrowRight, ChevronsUpDown, Search } from "lucide-react";
-
-export interface CohortOption {
-  id: string;
-  name: string;
-}
+import type { CohortOption } from "@/types/cohort";
 
 interface LearnerActivityFormProps {
   cohorts: CohortOption[];

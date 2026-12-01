@@ -29,7 +29,7 @@ export function PortalShell({
   const closeMobileNav = useCallback(() => setMobileNavOpen(false), []);
 
   return (
-    <div className="flex h-dvh overflow-hidden bg-white text-neutral-900">
+    <div className="relative flex h-dvh overflow-hidden bg-white text-neutral-900">
       {mobileNavOpen && (
         <button
           type="button"
@@ -57,7 +57,12 @@ export function PortalShell({
           userMenuItems={userMenuItems}
           onOpenMobileNav={() => setMobileNavOpen(true)}
         />
-        <main className="flex-1 overflow-y-auto px-4 py-6 lg:px-8">
+        {/*
+          `relative` keeps visually hidden (sr-only) text inside this scroll
+          area. Without it, that text is positioned against the page and makes
+          the whole page scroll.
+        */}
+        <main className="relative flex-1 overflow-y-auto px-4 py-6 lg:px-8">
           {children}
         </main>
       </div>
