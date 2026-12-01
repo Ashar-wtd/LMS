@@ -1,0 +1,31 @@
+import type { NavItem, UserMenuItem } from "@/types/navigation";
+
+export const TRAINER_NAV_ITEMS: NavItem[] = [
+  {
+    label: "Dashboard",
+    href: "/trainer/dashboard",
+    icon: "dashboard",
+    breadcrumbParent: "Dashboards",
+  },
+  {
+    label: "Tasks",
+    href: "/trainer/tasks",
+    icon: "tasks",
+    // The design shows a submenu arrow but not the sub-items. Add them here.
+    children: [],
+  },
+  { label: "Courses", href: "/trainer/courses", icon: "courses" },
+  { label: "Message", href: "/trainer/messages", icon: "message" },
+  { label: "Reports", href: "/trainer/reports", icon: "reports" },
+  { label: "Resources", href: "/trainer/resources", icon: "resources" },
+  { label: "Help Centre", href: "/trainer/help", icon: "help" },
+];
+
+export const TRAINER_USER_MENU_ITEMS: UserMenuItem[] = [
+  { label: "My Profile", href: "/trainer/profile" },
+  { label: "Display settings", href: "/trainer/settings/display" },
+  { label: "Email preference", href: "/trainer/settings/email" },
+  { label: "My Activity", href: "/trainer/activity" },
+  { label: "User Guide", href: "/trainer/user-guide" },
+  { label: "System Announcements", href: "/trainer/announcements" },
+];

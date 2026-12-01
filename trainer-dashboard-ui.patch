@@ -1,0 +1,1013 @@
+diff --git a/app/trainer/dashboard/page.tsx b/app/trainer/dashboard/page.tsx
+new file mode 100644
+index 0000000..b323a5b
+--- /dev/null
++++ b/app/trainer/dashboard/page.tsx
+@@ -0,0 +1,41 @@
++import type { Metadata } from "next";
++import {
++  LearnerActivityForm,
++  type CohortOption,
++} from "@/components/trainer/learner-activity-form";
++import { CollapsibleSection } from "@/components/ui/collapsible-section";
++
++export const metadata: Metadata = {
++  title: "Trainer Dashboard",
++};
++
++// TODO: load the trainer's cohorts from the API.
++const cohorts: CohortOption[] = [];
++
++/** Sections shown collapsed in the design. Their content is not designed yet. */
++const PENDING_SECTIONS = [
++  "Trainer's Dashboard",
++  "Learner Dashboard",
++  "Forms & Templates",
++];
++
++export default function TrainerDashboardPage() {
++  return (
++    <div className="space-y-5">
++      <h1 className="sr-only">Dashboard</h1>
++
++      <CollapsibleSection title="Learner's Activity" defaultOpen>
++        {/* TODO: point `action` at the portfolio page once it exists. */}
++        <LearnerActivityForm cohorts={cohorts} action="/trainer/portfolio" />
++      </CollapsibleSection>
++
++      {PENDING_SECTIONS.map((title) => (
++        <CollapsibleSection key={title} title={title}>
++          <p className="text-sm text-neutral-500">
++            Content for this section will be added here.
++          </p>
++        </CollapsibleSection>
++      ))}
++    </div>
++  );
++}
+diff --git a/app/trainer/layout.tsx b/app/trainer/layout.tsx
+new file mode 100644
+index 0000000..a345d7d
+--- /dev/null
++++ b/app/trainer/layout.tsx
+@@ -0,0 +1,30 @@
++import type { ReactNode } from "react";
++import { Inter } from "next/font/google";
++import { PortalShell } from "@/components/portal/portal-shell";
++import {
++  TRAINER_NAV_ITEMS,
++  TRAINER_USER_MENU_ITEMS,
++} from "@/config/trainer-nav";
++import { getCurrentUser } from "@/lib/current-user";
++
++const inter = Inter({ subsets: ["latin"] });
++
++export default async function TrainerLayout({
++  children,
++}: {
++  children: ReactNode;
++}) {
++  const user = await getCurrentUser();
++
++  return (
++    <div className={inter.className}>
++      <PortalShell
++        navItems={TRAINER_NAV_ITEMS}
++        userMenuItems={TRAINER_USER_MENU_ITEMS}
++        user={user}
++      >
++        {children}
++      </PortalShell>
++    </div>
++  );
++}
+diff --git a/app/trainer/page.tsx b/app/trainer/page.tsx
+new file mode 100644
+index 0000000..4cfed50
+--- /dev/null
++++ b/app/trainer/page.tsx
+@@ -0,0 +1,5 @@
++import { redirect } from "next/navigation";
++
++export default function TrainerIndexPage() {
++  redirect("/trainer/dashboard");
++}
+diff --git a/components/portal/account-search.tsx b/components/portal/account-search.tsx
+new file mode 100644
+index 0000000..12ae9e5
+--- /dev/null
++++ b/components/portal/account-search.tsx
+@@ -0,0 +1,41 @@
++"use client";
++
++import { useEffect, useRef } from "react";
++import { Search } from "lucide-react";
++
++/** Top bar search field. Ctrl+K (or Cmd+K on Mac) moves focus to it. */
++export function AccountSearch() {
++  const inputRef = useRef<HTMLInputElement>(null);
++
++  useEffect(() => {
++    function handleKeyDown(event: KeyboardEvent) {
++      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
++        event.preventDefault();
++        inputRef.current?.focus();
++      }
++    }
++
++    document.addEventListener("keydown", handleKeyDown);
++    return () => document.removeEventListener("keydown", handleKeyDown);
++  }, []);
++
++  return (
++    <form role="search" className="relative hidden md:block">
++      <Search
++        aria-hidden="true"
++        className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400"
++      />
++      <input
++        ref={inputRef}
++        type="search"
++        name="q"
++        aria-label="Search for account"
++        placeholder="Search for account"
++        className="h-9 w-56 rounded-lg bg-neutral-100 pl-9 pr-12 text-sm text-neutral-900 outline-none placeholder:text-neutral-400 focus:ring-2 focus:ring-neutral-900"
++      />
++      <kbd className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded border border-neutral-200 bg-white px-1.5 py-0.5 font-sans text-[10px] font-medium text-neutral-500">
++        ⌘K
++      </kbd>
++    </form>
++  );
++}
+diff --git a/components/portal/breadcrumbs.tsx b/components/portal/breadcrumbs.tsx
+new file mode 100644
+index 0000000..4729937
+--- /dev/null
++++ b/components/portal/breadcrumbs.tsx
+@@ -0,0 +1,50 @@
++import { cn } from "@/lib/cn";
++
++interface BreadcrumbsProps {
++  items: string[];
++}
++
++export function Breadcrumbs({ items }: BreadcrumbsProps) {
++  if (items.length === 0) return null;
++
++  return (
++    <nav aria-label="Breadcrumb" className="min-w-0">
++      <ol className="flex items-center gap-2 text-sm">
++        {items.map((label, index) => {
++          const isCurrent = index === items.length - 1;
++
++          return (
++            <li
++              key={label}
++              // On small screens only the current page is shown.
++              className={cn(
++                "items-center gap-2",
++                isCurrent ? "flex" : "hidden sm:flex",
++              )}
++            >
++              {index > 0 && (
++                <span
++                  aria-hidden="true"
++                  className="hidden text-neutral-300 sm:inline"
++                >
++                  /
++                </span>
++              )}
++              <span
++                aria-current={isCurrent ? "page" : undefined}
++                className={cn(
++                  "truncate",
++                  isCurrent
++                    ? "font-medium text-neutral-900"
++                    : "text-neutral-400",
++                )}
++              >
++                {label}
++              </span>
++            </li>
++          );
++        })}
++      </ol>
++    </nav>
++  );
++}
+diff --git a/components/portal/icon-badge-button.tsx b/components/portal/icon-badge-button.tsx
+new file mode 100644
+index 0000000..d1baa14
+--- /dev/null
++++ b/components/portal/icon-badge-button.tsx
+@@ -0,0 +1,34 @@
++import type { ReactNode } from "react";
++
++interface IconBadgeButtonProps {
++  label: string;
++  /** Unread count. The badge is hidden when this is 0 or not set. */
++  count?: number;
++  children: ReactNode;
++}
++
++export function IconBadgeButton({
++  label,
++  count = 0,
++  children,
++}: IconBadgeButtonProps) {
++  const hasBadge = count > 0;
++
++  return (
++    <button
++      type="button"
++      aria-label={hasBadge ? `${label}, ${count} unread` : label}
++      className="relative rounded-md p-2 text-neutral-700 hover:bg-neutral-100 hover:text-neutral-900"
++    >
++      {children}
++      {hasBadge && (
++        <span
++          aria-hidden="true"
++          className="absolute right-0.5 top-0.5 flex min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-semibold leading-4 text-white"
++        >
++          {count > 9 ? "9+" : count}
++        </span>
++      )}
++    </button>
++  );
++}
+diff --git a/components/portal/logo.tsx b/components/portal/logo.tsx
+new file mode 100644
+index 0000000..456a826
+--- /dev/null
++++ b/components/portal/logo.tsx
+@@ -0,0 +1,26 @@
++import { cn } from "@/lib/cn";
++
++interface LogoProps {
++  /** Shows only the mark, for the collapsed sidebar. */
++  compact?: boolean;
++  className?: string;
++}
++
++/**
++ * Placeholder logo.
++ * TODO: swap for the real asset, e.g. <Image src="/logo.svg" ... /> from next/image.
++ */
++export function Logo({ compact = false, className }: LogoProps) {
++  return (
++    <span
++      aria-label="Prime"
++      className={cn(
++        "inline-flex h-9 items-center justify-center rounded-md border-2 border-neutral-900 font-bold tracking-tight text-neutral-900",
++        compact ? "w-9 text-base" : "px-3 text-lg",
++        className,
++      )}
++    >
++      {compact ? "P" : "Prime"}
++    </span>
++  );
++}
+diff --git a/components/portal/nav-icon.tsx b/components/portal/nav-icon.tsx
+new file mode 100644
+index 0000000..8fc12fd
+--- /dev/null
++++ b/components/portal/nav-icon.tsx
+@@ -0,0 +1,31 @@
++import {
++  BookOpen,
++  ChartLine,
++  CircleHelp,
++  ClipboardList,
++  FolderOpen,
++  LayoutDashboard,
++  MessageCircle,
++  type LucideIcon,
++  type LucideProps,
++} from "lucide-react";
++import type { NavIconName } from "@/types/navigation";
++
++const ICONS: Record<NavIconName, LucideIcon> = {
++  dashboard: LayoutDashboard,
++  tasks: ClipboardList,
++  courses: BookOpen,
++  message: MessageCircle,
++  reports: ChartLine,
++  resources: FolderOpen,
++  help: CircleHelp,
++};
++
++interface NavIconProps extends LucideProps {
++  name: NavIconName;
++}
++
++export function NavIcon({ name, ...props }: NavIconProps) {
++  const Icon = ICONS[name];
++  return <Icon aria-hidden="true" {...props} />;
++}
+diff --git a/components/portal/portal-shell.tsx b/components/portal/portal-shell.tsx
+new file mode 100644
+index 0000000..d3ea2ae
+--- /dev/null
++++ b/components/portal/portal-shell.tsx
+@@ -0,0 +1,66 @@
++"use client";
++
++import { usePathname } from "next/navigation";
++import { useCallback, useState, type ReactNode } from "react";
++import { Sidebar } from "@/components/portal/sidebar";
++import { Topbar } from "@/components/portal/topbar";
++import { cn } from "@/lib/cn";
++import { getBreadcrumbs } from "@/lib/navigation";
++import type { NavItem, PortalUser, UserMenuItem } from "@/types/navigation";
++
++interface PortalShellProps {
++  navItems: NavItem[];
++  userMenuItems: UserMenuItem[];
++  user: PortalUser;
++  children: ReactNode;
++}
++
++/** Page frame shared by every portal page: sidebar, top bar and content area. */
++export function PortalShell({
++  navItems,
++  userMenuItems,
++  user,
++  children,
++}: PortalShellProps) {
++  const pathname = usePathname();
++  const [collapsed, setCollapsed] = useState(false);
++  const [mobileNavOpen, setMobileNavOpen] = useState(false);
++
++  const closeMobileNav = useCallback(() => setMobileNavOpen(false), []);
++
++  return (
++    <div className="flex h-dvh overflow-hidden bg-white text-neutral-900">
++      {mobileNavOpen && (
++        <button
++          type="button"
++          aria-label="Close menu"
++          onClick={closeMobileNav}
++          className="fixed inset-0 z-30 bg-black/40 lg:hidden"
++        />
++      )}
++
++      <Sidebar
++        items={navItems}
++        collapsed={collapsed}
++        onToggleCollapsed={() => setCollapsed((value) => !value)}
++        onNavigate={closeMobileNav}
++        className={cn(
++          "fixed inset-y-0 left-0 z-40 transition-transform lg:static lg:translate-x-0",
++          mobileNavOpen ? "translate-x-0" : "-translate-x-full",
++        )}
++      />
++
++      <div className="flex min-w-0 flex-1 flex-col">
++        <Topbar
++          breadcrumbs={getBreadcrumbs(navItems, pathname)}
++          user={user}
++          userMenuItems={userMenuItems}
++          onOpenMobileNav={() => setMobileNavOpen(true)}
++        />
++        <main className="flex-1 overflow-y-auto px-4 py-6 lg:px-8">
++          {children}
++        </main>
++      </div>
++    </div>
++  );
++}
+diff --git a/components/portal/sidebar.tsx b/components/portal/sidebar.tsx
+new file mode 100644
+index 0000000..a5967cc
+--- /dev/null
++++ b/components/portal/sidebar.tsx
+@@ -0,0 +1,195 @@
++"use client";
++
++import Link from "next/link";
++import { usePathname } from "next/navigation";
++import { useState } from "react";
++import {
++  ChevronRight,
++  MessagesSquare,
++  PanelLeftClose,
++  PanelLeftOpen,
++} from "lucide-react";
++import { Logo } from "@/components/portal/logo";
++import { NavIcon } from "@/components/portal/nav-icon";
++import { cn } from "@/lib/cn";
++import { isNavItemActive } from "@/lib/navigation";
++import type { NavItem } from "@/types/navigation";
++
++interface SidebarProps {
++  items: NavItem[];
++  /** Icon-only mode. Applies from the `lg` breakpoint up. */
++  collapsed: boolean;
++  onToggleCollapsed: () => void;
++  /** Called after a link is followed, so the mobile drawer can close. */
++  onNavigate?: () => void;
++  className?: string;
++}
++
++export function Sidebar({
++  items,
++  collapsed,
++  onToggleCollapsed,
++  onNavigate,
++  className,
++}: SidebarProps) {
++  const pathname = usePathname();
++  const labelClass = cn("truncate", collapsed && "lg:sr-only");
++
++  return (
++    <aside
++      className={cn(
++        "flex w-52 shrink-0 flex-col border-r border-neutral-200 bg-white transition-[width] duration-200",
++        collapsed && "lg:w-[72px]",
++        className,
++      )}
++    >
++      <div
++        className={cn(
++          "flex h-16 items-center justify-between gap-2 px-4",
++          collapsed && "lg:h-auto lg:flex-col lg:gap-2 lg:px-0 lg:pt-3.5",
++        )}
++      >
++        <Link href="/trainer/dashboard" onClick={onNavigate}>
++          <span className={cn("block", collapsed && "lg:hidden")}>
++            <Logo />
++          </span>
++          <span className={cn("hidden", collapsed && "lg:block")}>
++            <Logo compact />
++          </span>
++        </Link>
++
++        <button
++          type="button"
++          onClick={onToggleCollapsed}
++          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
++          aria-expanded={!collapsed}
++          className="hidden rounded-md p-1.5 text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 lg:inline-flex"
++        >
++          {collapsed ? (
++            <PanelLeftOpen className="size-5" aria-hidden="true" />
++          ) : (
++            <PanelLeftClose className="size-5" aria-hidden="true" />
++          )}
++        </button>
++      </div>
++
++      <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 py-4">
++        <ul className="space-y-1">
++          {items.map((item) => (
++            <SidebarItem
++              key={item.href}
++              item={item}
++              active={isNavItemActive(item, pathname)}
++              collapsed={collapsed}
++              labelClass={labelClass}
++              onNavigate={onNavigate}
++            />
++          ))}
++        </ul>
++      </nav>
++
++      <div className="p-3">
++        <button
++          type="button"
++          title={collapsed ? "Ask Anything?" : undefined}
++          className="flex w-full items-center justify-center gap-2 rounded-lg bg-neutral-100 px-3 py-2.5 text-sm font-medium text-neutral-900 hover:bg-neutral-200"
++        >
++          <MessagesSquare className="size-4 shrink-0" aria-hidden="true" />
++          <span className={labelClass}>Ask Anything?</span>
++        </button>
++      </div>
++    </aside>
++  );
++}
++
++interface SidebarItemProps {
++  item: NavItem;
++  active: boolean;
++  collapsed: boolean;
++  labelClass: string;
++  onNavigate?: () => void;
++}
++
++function SidebarItem({
++  item,
++  active,
++  collapsed,
++  labelClass,
++  onNavigate,
++}: SidebarItemProps) {
++  const [open, setOpen] = useState(active);
++  const children = item.children ?? [];
++  const hasSubmenu = item.children !== undefined;
++
++  const rowClass = cn(
++    "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
++    collapsed && "lg:justify-center lg:px-0",
++    active
++      ? "bg-neutral-900 text-white"
++      : "text-neutral-700 hover:bg-neutral-100 hover:text-neutral-900",
++  );
++
++  const content = (
++    <>
++      <NavIcon name={item.icon} className="size-[18px] shrink-0" />
++      <span className={cn(labelClass, "flex-1 text-left")}>{item.label}</span>
++      {hasSubmenu && (
++        <ChevronRight
++          aria-hidden="true"
++          className={cn(
++            "size-4 shrink-0 transition-transform",
++            open && children.length > 0 && "rotate-90",
++            collapsed && "lg:hidden",
++          )}
++        />
++      )}
++    </>
++  );
++
++  // Items without sub-links (yet) behave as plain links.
++  if (children.length === 0) {
++    return (
++      <li>
++        <Link
++          href={item.href}
++          onClick={onNavigate}
++          aria-current={active ? "page" : undefined}
++          title={collapsed ? item.label : undefined}
++          className={rowClass}
++        >
++          {content}
++        </Link>
++      </li>
++    );
++  }
++
++  return (
++    <li>
++      <button
++        type="button"
++        onClick={() => setOpen((value) => !value)}
++        aria-expanded={open}
++        title={collapsed ? item.label : undefined}
++        className={rowClass}
++      >
++        {content}
++      </button>
++
++      {open && (
++        <ul className={cn("mt-1 space-y-1 pl-9", collapsed && "lg:hidden")}>
++          {children.map((child) => (
++            <li key={child.href}>
++              <Link
++                href={child.href}
++                onClick={onNavigate}
++                className="block rounded-md px-3 py-2 text-sm text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
++              >
++                {child.label}
++              </Link>
++            </li>
++          ))}
++        </ul>
++      )}
++    </li>
++  );
++}
+diff --git a/components/portal/topbar.tsx b/components/portal/topbar.tsx
+new file mode 100644
+index 0000000..8fd2c33
+--- /dev/null
++++ b/components/portal/topbar.tsx
+@@ -0,0 +1,48 @@
++import { Bell, Mail, Menu } from "lucide-react";
++import { AccountSearch } from "@/components/portal/account-search";
++import { Breadcrumbs } from "@/components/portal/breadcrumbs";
++import { IconBadgeButton } from "@/components/portal/icon-badge-button";
++import { UserMenu } from "@/components/portal/user-menu";
++import type { PortalUser, UserMenuItem } from "@/types/navigation";
++
++interface TopbarProps {
++  breadcrumbs: string[];
++  user: PortalUser;
++  userMenuItems: UserMenuItem[];
++  onOpenMobileNav: () => void;
++}
++
++export function Topbar({
++  breadcrumbs,
++  user,
++  userMenuItems,
++  onOpenMobileNav,
++}: TopbarProps) {
++  return (
++    <header className="flex h-16 shrink-0 items-center justify-between gap-4 border-b border-neutral-200 bg-white px-4 lg:px-8">
++      <div className="flex min-w-0 items-center gap-3">
++        <button
++          type="button"
++          onClick={onOpenMobileNav}
++          aria-label="Open menu"
++          className="rounded-md p-2 text-neutral-700 hover:bg-neutral-100 lg:hidden"
++        >
++          <Menu className="size-5" aria-hidden="true" />
++        </button>
++        <Breadcrumbs items={breadcrumbs} />
++      </div>
++
++      <div className="flex items-center gap-2">
++        <AccountSearch />
++        {/* TODO: replace the placeholder counts with real unread counts. */}
++        <IconBadgeButton label="Notifications" count={1}>
++          <Bell className="size-5" aria-hidden="true" />
++        </IconBadgeButton>
++        <IconBadgeButton label="Messages" count={1}>
++          <Mail className="size-5" aria-hidden="true" />
++        </IconBadgeButton>
++        <UserMenu user={user} items={userMenuItems} />
++      </div>
++    </header>
++  );
++}
+diff --git a/components/portal/user-menu.tsx b/components/portal/user-menu.tsx
+new file mode 100644
+index 0000000..7be0767
+--- /dev/null
++++ b/components/portal/user-menu.tsx
+@@ -0,0 +1,83 @@
++"use client";
++
++import Image from "next/image";
++import Link from "next/link";
++import { useCallback, useId, useRef, useState } from "react";
++import { ChevronDown, ChevronRight, UserRound } from "lucide-react";
++import { useDismiss } from "@/hooks/use-dismiss";
++import { cn } from "@/lib/cn";
++import type { PortalUser, UserMenuItem } from "@/types/navigation";
++
++interface UserMenuProps {
++  user: PortalUser;
++  items: UserMenuItem[];
++}
++
++export function UserMenu({ user, items }: UserMenuProps) {
++  const [open, setOpen] = useState(false);
++  const containerRef = useRef<HTMLDivElement>(null);
++  const menuId = useId();
++
++  const close = useCallback(() => setOpen(false), []);
++  useDismiss(containerRef, open, close);
++
++  return (
++    <div ref={containerRef} className="relative">
++      <button
++        type="button"
++        onClick={() => setOpen((value) => !value)}
++        aria-haspopup="menu"
++        aria-expanded={open}
++        aria-controls={menuId}
++        className="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-neutral-100"
++      >
++        <span className="flex size-8 items-center justify-center overflow-hidden rounded-full bg-neutral-900 text-white">
++          {user.avatarUrl ? (
++            <Image src={user.avatarUrl} alt="" width={32} height={32} />
++          ) : (
++            <UserRound className="size-4" aria-hidden="true" />
++          )}
++        </span>
++        <span className="hidden text-left leading-tight sm:block">
++          <span className="block text-sm font-semibold text-neutral-900">
++            {user.name}
++          </span>
++          <span className="block text-xs text-neutral-500">{user.role}</span>
++        </span>
++        <ChevronDown
++          aria-hidden="true"
++          className={cn(
++            "size-4 text-neutral-600 transition-transform",
++            open && "rotate-180",
++          )}
++        />
++      </button>
++
++      {open && (
++        <ul
++          id={menuId}
++          role="menu"
++          aria-label="Account"
++          className="absolute right-0 top-full z-50 mt-2 w-56 rounded-lg border border-neutral-200 bg-white p-1 shadow-lg"
++        >
++          {items.map((item) => (
++            <li key={item.href} role="none">
++              <Link
++                href={item.href}
++                role="menuitem"
++                onClick={close}
++                className="flex items-center justify-between gap-3 rounded-md px-3 py-2 text-sm text-neutral-800 hover:bg-neutral-100"
++              >
++                {item.label}
++                <ChevronRight
++                  className="size-4 text-neutral-400"
++                  aria-hidden="true"
++                />
++              </Link>
++            </li>
++          ))}
++        </ul>
++      )}
++    </div>
++  );
++}
+diff --git a/components/trainer/learner-activity-form.tsx b/components/trainer/learner-activity-form.tsx
+new file mode 100644
+index 0000000..a67826e
+--- /dev/null
++++ b/components/trainer/learner-activity-form.tsx
+@@ -0,0 +1,86 @@
++import { ArrowRight, ChevronsUpDown, Search } from "lucide-react";
++
++export interface CohortOption {
++  id: string;
++  name: string;
++}
++
++interface LearnerActivityFormProps {
++  cohorts: CohortOption[];
++  /** Page that receives `cohort` and `learner` as query parameters. */
++  action: string;
++}
++
++const fieldClass =
++  "h-10 w-full rounded-lg bg-neutral-100 text-sm text-neutral-900 outline-none placeholder:text-neutral-400 focus:ring-2 focus:ring-neutral-900";
++
++export function LearnerActivityForm({
++  cohorts,
++  action,
++}: LearnerActivityFormProps) {
++  return (
++    <form
++      action={action}
++      method="get"
++      className="flex flex-col gap-4 md:flex-row md:items-center md:gap-6"
++    >
++      <div className="flex items-center gap-3">
++        <label
++          htmlFor="cohort"
++          className="text-sm font-medium text-neutral-900"
++        >
++          Cohort:
++        </label>
++        <div className="relative w-full md:w-52">
++          <select
++            id="cohort"
++            name="cohort"
++            defaultValue=""
++            className={`${fieldClass} appearance-none pl-4 pr-9`}
++          >
++            <option value="">Any cohort</option>
++            {cohorts.map((cohort) => (
++              <option key={cohort.id} value={cohort.id}>
++                {cohort.name}
++              </option>
++            ))}
++          </select>
++          <ChevronsUpDown
++            aria-hidden="true"
++            className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-neutral-500"
++          />
++        </div>
++      </div>
++
++      <div className="flex items-center gap-3">
++        <label
++          htmlFor="learner"
++          className="text-sm font-medium text-neutral-900"
++        >
++          Learner:
++        </label>
++        <div className="relative w-full md:w-60">
++          <input
++            id="learner"
++            name="learner"
++            type="search"
++            placeholder="Search a learner"
++            className={`${fieldClass} pl-4 pr-9`}
++          />
++          <Search
++            aria-hidden="true"
++            className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-neutral-500"
++          />
++        </div>
++      </div>
++
++      <button
++        type="submit"
++        className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-neutral-900 px-4 text-sm font-medium text-white hover:bg-neutral-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900"
++      >
++        View Portfolio
++        <ArrowRight className="size-4" aria-hidden="true" />
++      </button>
++    </form>
++  );
++}
+diff --git a/components/ui/collapsible-section.tsx b/components/ui/collapsible-section.tsx
+new file mode 100644
+index 0000000..c799d25
+--- /dev/null
++++ b/components/ui/collapsible-section.tsx
+@@ -0,0 +1,34 @@
++import type { ReactNode } from "react";
++import { ChevronDown } from "lucide-react";
++
++interface CollapsibleSectionProps {
++  title: string;
++  defaultOpen?: boolean;
++  children: ReactNode;
++}
++
++/**
++ * Section with a grey title bar that expands and collapses.
++ * Uses the native <details> element, so it works without JavaScript.
++ */
++export function CollapsibleSection({
++  title,
++  defaultOpen = false,
++  children,
++}: CollapsibleSectionProps) {
++  return (
++    <details
++      open={defaultOpen}
++      className="group rounded-lg border border-transparent open:border-neutral-200"
++    >
++      <summary className="flex cursor-pointer list-none items-center justify-between rounded-lg bg-neutral-100 px-4 py-3 hover:bg-neutral-200/70 group-open:rounded-b-none [&::-webkit-details-marker]:hidden">
++        <h2 className="text-base font-semibold text-neutral-900">{title}</h2>
++        <ChevronDown
++          aria-hidden="true"
++          className="size-4 text-neutral-600 transition-transform group-open:rotate-180"
++        />
++      </summary>
++      <div className="p-4">{children}</div>
++    </details>
++  );
++}
+diff --git a/config/trainer-nav.ts b/config/trainer-nav.ts
+new file mode 100644
+index 0000000..57bb6d1
+--- /dev/null
++++ b/config/trainer-nav.ts
+@@ -0,0 +1,31 @@
++import type { NavItem, UserMenuItem } from "@/types/navigation";
++
++export const TRAINER_NAV_ITEMS: NavItem[] = [
++  {
++    label: "Dashboard",
++    href: "/trainer/dashboard",
++    icon: "dashboard",
++    breadcrumbParent: "Dashboards",
++  },
++  {
++    label: "Tasks",
++    href: "/trainer/tasks",
++    icon: "tasks",
++    // The design shows a submenu arrow but not the sub-items. Add them here.
++    children: [],
++  },
++  { label: "Courses", href: "/trainer/courses", icon: "courses" },
++  { label: "Message", href: "/trainer/messages", icon: "message" },
++  { label: "Reports", href: "/trainer/reports", icon: "reports" },
++  { label: "Resources", href: "/trainer/resources", icon: "resources" },
++  { label: "Help Centre", href: "/trainer/help", icon: "help" },
++];
++
++export const TRAINER_USER_MENU_ITEMS: UserMenuItem[] = [
++  { label: "My Profile", href: "/trainer/profile" },
++  { label: "Display settings", href: "/trainer/settings/display" },
++  { label: "Email preference", href: "/trainer/settings/email" },
++  { label: "My Activity", href: "/trainer/activity" },
++  { label: "User Guide", href: "/trainer/user-guide" },
++  { label: "System Announcements", href: "/trainer/announcements" },
++];
+diff --git a/hooks/use-dismiss.ts b/hooks/use-dismiss.ts
+new file mode 100644
+index 0000000..f972fc2
+--- /dev/null
++++ b/hooks/use-dismiss.ts
+@@ -0,0 +1,31 @@
++import { useEffect, type RefObject } from "react";
++
++/**
++ * Calls `onDismiss` when the user presses Escape or clicks outside `ref`.
++ * Only listens while `enabled` is true.
++ */
++export function useDismiss(
++  ref: RefObject<HTMLElement | null>,
++  enabled: boolean,
++  onDismiss: () => void,
++): void {
++  useEffect(() => {
++    if (!enabled) return;
++
++    function handlePointerDown(event: PointerEvent) {
++      if (!ref.current?.contains(event.target as Node)) onDismiss();
++    }
++
++    function handleKeyDown(event: KeyboardEvent) {
++      if (event.key === "Escape") onDismiss();
++    }
++
++    document.addEventListener("pointerdown", handlePointerDown);
++    document.addEventListener("keydown", handleKeyDown);
++
++    return () => {
++      document.removeEventListener("pointerdown", handlePointerDown);
++      document.removeEventListener("keydown", handleKeyDown);
++    };
++  }, [ref, enabled, onDismiss]);
++}
+diff --git a/lib/cn.ts b/lib/cn.ts
+new file mode 100644
+index 0000000..82258d2
+--- /dev/null
++++ b/lib/cn.ts
+@@ -0,0 +1,6 @@
++type ClassValue = string | false | null | undefined;
++
++/** Joins class names, skipping falsy values. */
++export function cn(...classes: ClassValue[]): string {
++  return classes.filter(Boolean).join(" ");
++}
+diff --git a/lib/current-user.ts b/lib/current-user.ts
+new file mode 100644
+index 0000000..8f16bdc
+--- /dev/null
++++ b/lib/current-user.ts
+@@ -0,0 +1,9 @@
++import type { PortalUser } from "@/types/navigation";
++
++/**
++ * Placeholder user from the design.
++ * TODO: replace with the signed-in user from your auth/session layer.
++ */
++export async function getCurrentUser(): Promise<PortalUser> {
++  return { name: "Joe Arther", role: "Trainer" };
++}
+diff --git a/lib/navigation.ts b/lib/navigation.ts
+new file mode 100644
+index 0000000..8874e35
+--- /dev/null
++++ b/lib/navigation.ts
+@@ -0,0 +1,16 @@
++import type { NavItem } from "@/types/navigation";
++
++/** True when the current path is the item's page or a page beneath it. */
++export function isNavItemActive(item: NavItem, pathname: string): boolean {
++  return pathname === item.href || pathname.startsWith(`${item.href}/`);
++}
++
++/** Breadcrumb labels for the current path, e.g. ["Dashboards", "Dashboard"]. */
++export function getBreadcrumbs(items: NavItem[], pathname: string): string[] {
++  const active = items.find((item) => isNavItemActive(item, pathname));
++  if (!active) return [];
++
++  return active.breadcrumbParent
++    ? [active.breadcrumbParent, active.label]
++    : [active.label];
++}
+diff --git a/types/navigation.ts b/types/navigation.ts
+new file mode 100644
+index 0000000..b5eff60
+--- /dev/null
++++ b/types/navigation.ts
+@@ -0,0 +1,30 @@
++/** Keys of the icons the sidebar can render. See components/portal/nav-icon.tsx. */
++export type NavIconName =
++  | "dashboard"
++  | "tasks"
++  | "courses"
++  | "message"
++  | "reports"
++  | "resources"
++  | "help";
++
++export interface NavItem {
++  label: string;
++  href: string;
++  icon: NavIconName;
++  /** First breadcrumb shown before the label, e.g. "Dashboards / Dashboard". */
++  breadcrumbParent?: string;
++  /** When set, the item shows a chevron and expands to list these links. */
++  children?: Pick<NavItem, "label" | "href">[];
++}
++
++export interface UserMenuItem {
++  label: string;
++  href: string;
++}
++
++export interface PortalUser {
++  name: string;
++  role: string;
++  avatarUrl?: string;
++}
