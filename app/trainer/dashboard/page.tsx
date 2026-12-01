@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { TrainerDashboardStats } from "@/components/trainer/dashboard/trainer-dashboard-stats";
+import { FormCategoryLinks } from "@/components/trainer/form-category-links";
 import { LearnerActivityForm } from "@/components/trainer/learner-activity-form";
 import { LearnerDashboard } from "@/components/trainer/learner-dashboard/learner-dashboard";
 import { CollapsibleSection } from "@/components/ui/collapsible-section";
+import { TRAINER_FORM_CATEGORIES } from "@/config/trainer-forms";
 import { getLearnerProgress } from "@/lib/mock/learner-dashboard";
 import { getTrainerDashboardData } from "@/lib/mock/trainer-dashboard";
 import type { CohortOption } from "@/types/cohort";
@@ -37,11 +39,8 @@ export default async function TrainerDashboardPage() {
         <LearnerDashboard learners={learners} cohorts={cohorts} />
       </CollapsibleSection>
 
-      {/* The content of this section is not designed yet. */}
       <CollapsibleSection title="Forms & Templates">
-        <p className="text-sm text-neutral-500">
-          Content for this section will be added here.
-        </p>
+        <FormCategoryLinks categories={TRAINER_FORM_CATEGORIES} />
       </CollapsibleSection>
     </div>
   );
