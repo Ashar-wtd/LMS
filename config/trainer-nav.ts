@@ -1,3 +1,4 @@
+import { TRAINER_REPORT_ROWS } from "@/config/trainer-reports";
 import type { NavItem, UserMenuItem } from "@/types/navigation";
 
 export const TRAINER_NAV_ITEMS: NavItem[] = [
@@ -32,7 +33,14 @@ export const TRAINER_NAV_ITEMS: NavItem[] = [
     icon: "message",
     breadcrumbParent: "Dashboards",
   },
-  { label: "Reports", href: "/trainer/reports", icon: "reports" },
+  {
+    label: "Reports",
+    href: "/trainer/reports",
+    icon: "reports",
+    breadcrumbParent: "Dashboards",
+    // Each report page gets its own name in the breadcrumb.
+    subPages: TRAINER_REPORT_ROWS.flat(),
+  },
   { label: "Resources", href: "/trainer/resources", icon: "resources" },
   { label: "Help Centre", href: "/trainer/help", icon: "help" },
 ];

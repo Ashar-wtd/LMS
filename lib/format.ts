@@ -16,3 +16,9 @@ export function formatDateTime(iso: string): string {
   const [date, time] = iso.split("T");
   return `${formatShortDate(date)} ${time.slice(0, 5)}`;
 }
+
+/** "2025-06-24T14:53:19" becomes "24/06/2025 14:53:19". */
+export function formatDateTimeWithSeconds(iso: string): string {
+  const [date, time] = iso.split("T");
+  return `${formatShortDate(date)} ${time.slice(0, 8)}`;
+}
