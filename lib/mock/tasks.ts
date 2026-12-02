@@ -1,4 +1,4 @@
-import type { TrainerTask } from "@/types/tasks";
+import type { TaskMenuData, TrainerTask } from "@/types/tasks";
 
 const SAMPLE_TASK = {
   title: "Complete your new learning activity Q1: learning acc",
@@ -35,4 +35,24 @@ export async function getTrainerTasks(): Promise<TrainerTask[]> {
     },
     { ...SAMPLE_TASK, id: "5", status: "rejected" },
   ];
+}
+
+/**
+ * Sample entries for the top bar's task menu, copied from the design.
+ * TODO: replace with a call to the tasks API.
+ */
+export async function getTaskMenuData(): Promise<TaskMenuData> {
+  const sample = {
+    title: "Learning activity added to portfolio",
+    updatedAt: "2025-03-10T19:24",
+  };
+
+  return {
+    outstandingCount: 5,
+    recent: [
+      { ...sample, id: "1", status: "in-progress" },
+      { ...sample, id: "2", status: "in-progress" },
+      { ...sample, id: "3", status: "complete" },
+    ],
+  };
 }

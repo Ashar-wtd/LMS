@@ -6,6 +6,7 @@ import {
   TRAINER_USER_MENU_ITEMS,
 } from "@/config/trainer-nav";
 import { getCurrentUser } from "@/lib/current-user";
+import { getTaskMenuData } from "@/lib/mock/tasks";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -14,7 +15,10 @@ export default async function TrainerLayout({
 }: {
   children: ReactNode;
 }) {
-  const user = await getCurrentUser();
+  const [user, taskMenu] = await Promise.all([
+    getCurrentUser(),
+    getTaskMenuData(),
+  ]);
 
   return (
     <div className={inter.className}>
@@ -22,6 +26,7 @@ export default async function TrainerLayout({
         navItems={TRAINER_NAV_ITEMS}
         userMenuItems={TRAINER_USER_MENU_ITEMS}
         user={user}
+        taskMenu={taskMenu}
       >
         {children}
       </PortalShell>

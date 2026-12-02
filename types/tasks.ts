@@ -21,3 +21,20 @@ export interface TaskFilters {
   learnerId: string;
   status: TaskStatus | "";
 }
+
+/** A task as listed in the top bar's task menu. */
+export interface TaskSummary {
+  id: string;
+  title: string;
+  /** ISO date and time, "YYYY-MM-DDTHH:mm". */
+  updatedAt: string;
+  status: TaskStatus;
+}
+
+/** What the top bar's task menu shows. */
+export interface TaskMenuData {
+  /** Number on the badge: tasks still to be finished. */
+  outstandingCount: number;
+  /** The most recent tasks, newest first. */
+  recent: TaskSummary[];
+}

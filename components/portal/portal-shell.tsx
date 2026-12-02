@@ -5,11 +5,13 @@ import { Sidebar } from "@/components/portal/sidebar";
 import { Topbar } from "@/components/portal/topbar";
 import { cn } from "@/lib/cn";
 import type { NavItem, PortalUser, UserMenuItem } from "@/types/navigation";
+import type { TaskMenuData } from "@/types/tasks";
 
 interface PortalShellProps {
   navItems: NavItem[];
   userMenuItems: UserMenuItem[];
   user: PortalUser;
+  taskMenu: TaskMenuData;
   children: ReactNode;
 }
 
@@ -18,6 +20,7 @@ export function PortalShell({
   navItems,
   userMenuItems,
   user,
+  taskMenu,
   children,
 }: PortalShellProps) {
   const [collapsed, setCollapsed] = useState(false);
@@ -52,6 +55,7 @@ export function PortalShell({
           navItems={navItems}
           user={user}
           userMenuItems={userMenuItems}
+          taskMenu={taskMenu}
           onOpenMobileNav={() => setMobileNavOpen(true)}
         />
         {/*

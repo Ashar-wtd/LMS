@@ -10,6 +10,8 @@ export const TRAINER_NAV_ITEMS: NavItem[] = [
     breadcrumbParent: "Dashboards",
     subPages: [
       { label: "Learner Forms", href: "/trainer/forms/learner-forms" },
+      { label: "My Profile", href: "/trainer/profile" },
+      { label: "My Activity Log", href: "/trainer/activity" },
     ],
   },
   {
@@ -54,9 +56,9 @@ export const TRAINER_NAV_ITEMS: NavItem[] = [
 ];
 
 export const TRAINER_USER_MENU_ITEMS: UserMenuItem[] = [
+  // TODO: the design shows an arrow on "Set Status" but not what it opens.
+  { label: "Set Status", href: "/trainer/status" },
   { label: "My Profile", href: "/trainer/profile" },
-  { label: "Display settings", href: "/trainer/settings/display" },
-  { label: "Email preference", href: "/trainer/settings/email" },
   { label: "My Activity", href: "/trainer/activity" },
   { label: "User Guide", href: "/trainer/user-guide" },
   { label: "System Announcements", href: "/trainer/announcements" },

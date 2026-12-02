@@ -4,6 +4,8 @@ import { cn } from "@/lib/cn";
 interface FilledFieldProps {
   label: string;
   required?: boolean;
+  /** Use "white" when the field sits on a grey background. */
+  surface?: "grey" | "white";
   className?: string;
   /** The input, textarea or other control. Style it with `filledControlClass`. */
   children: ReactNode;
@@ -20,13 +22,15 @@ export const filledControlClass =
 export function FilledField({
   label,
   required = false,
+  surface = "grey",
   className,
   children,
 }: FilledFieldProps) {
   return (
     <label
       className={cn(
-        "block rounded-lg border border-neutral-200 bg-neutral-100 px-3 py-2.5 focus-within:border-neutral-900",
+        "block rounded-lg border border-neutral-200 px-3 py-2.5 focus-within:border-neutral-900",
+        surface === "white" ? "bg-white" : "bg-neutral-100",
         className,
       )}
     >

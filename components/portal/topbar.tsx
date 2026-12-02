@@ -1,16 +1,19 @@
 import { Suspense } from "react";
-import { Bell, Mail, Menu } from "lucide-react";
+import { Menu, MessageCircle } from "lucide-react";
 import { AccountSearch } from "@/components/portal/account-search";
 import { CurrentBreadcrumbs } from "@/components/portal/current-breadcrumbs";
-import { IconBadgeButton } from "@/components/portal/icon-badge-button";
+import { IconBadgeLink } from "@/components/portal/icon-badge-button";
+import { TaskMenu } from "@/components/portal/task-menu";
 import { UserMenu } from "@/components/portal/user-menu";
 import type { NavItem, PortalUser, UserMenuItem } from "@/types/navigation";
+import type { TaskMenuData } from "@/types/tasks";
 
 interface TopbarProps {
   /** Used to work out the breadcrumbs for the current page. */
   navItems: NavItem[];
   user: PortalUser;
   userMenuItems: UserMenuItem[];
+  taskMenu: TaskMenuData;
   onOpenMobileNav: () => void;
 }
 
@@ -18,6 +21,7 @@ export function Topbar({
   navItems,
   user,
   userMenuItems,
+  taskMenu,
   onOpenMobileNav,
 }: TopbarProps) {
   return (
@@ -39,13 +43,11 @@ export function Topbar({
 
       <div className="flex items-center gap-2">
         <AccountSearch />
-        {/* TODO: replace the placeholder counts with real unread counts. */}
-        <IconBadgeButton label="Notifications" count={1}>
-          <Bell className="size-5" aria-hidden="true" />
-        </IconBadgeButton>
-        <IconBadgeButton label="Messages" count={1}>
-          <Mail className="size-5" aria-hidden="true" />
-        </IconBadgeButton>
+        <TaskMenu data={taskMenu} />
+        {/* TODO: replace the placeholder count with the real unread count. */}
+        <IconBadgeLink label="Messages" href="/trainer/messages" count={1}>
+          <MessageCircle className="size-5" aria-hidden="true" />
+        </IconBadgeLink>
         <UserMenu user={user} items={userMenuItems} />
       </div>
     </header>
