@@ -22,3 +22,8 @@ export function formatDateTimeWithSeconds(iso: string): string {
   const [date, time] = iso.split("T");
   return `${formatShortDate(date)} ${time.slice(0, 8)}`;
 }
+
+/** A date for display, or "" when it is not set. */
+export function formatOptionalDate(iso: string | null): string {
+  return iso ? formatShortDate(iso) : "";
+}

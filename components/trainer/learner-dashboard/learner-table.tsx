@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowDown, ArrowUp, Calendar, UserRound } from "lucide-react";
-import { ProgressMeter } from "@/components/trainer/learner-dashboard/progress-meter";
+import { ProgressMeter } from "@/components/ui/progress-meter";
 import { Pill } from "@/components/ui/pill";
 import { cn } from "@/lib/cn";
 import { formatShortDate } from "@/lib/format";

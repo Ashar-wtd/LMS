@@ -1,4 +1,5 @@
 import { TRAINER_REPORT_ROWS } from "@/config/trainer-reports";
+import { REPORTS, REPORTS_BASE_PATH } from "@/lib/reports/registry";
 import type { NavItem, UserMenuItem } from "@/types/navigation";
 
 export const TRAINER_NAV_ITEMS: NavItem[] = [
@@ -38,8 +39,15 @@ export const TRAINER_NAV_ITEMS: NavItem[] = [
     href: "/trainer/reports",
     icon: "reports",
     breadcrumbParent: "Dashboards",
-    // Each report page gets its own name in the breadcrumb.
-    subPages: TRAINER_REPORT_ROWS.flat(),
+    // Each report page gets its own name in the breadcrumb. Reports that have
+    // a page use its title. The rest fall back to the label on their card.
+    subPages: [
+      ...REPORTS.map((report) => ({
+        label: report.title,
+        href: `${REPORTS_BASE_PATH}/${report.slug}`,
+      })),
+      ...TRAINER_REPORT_ROWS.flat(),
+    ],
   },
   { label: "Resources", href: "/trainer/resources", icon: "resources" },
   { label: "Help Centre", href: "/trainer/help", icon: "help" },

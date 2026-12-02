@@ -1,24 +1,40 @@
-/** Date range chosen under "Select Report Criteria". Empty strings mean "any date". */
-export interface ReportDateRange {
-  /** ISO dates, "YYYY-MM-DD". */
-  dateFrom: string;
-  dateTo: string;
+/**
+ * Row types for the trainer reports.
+ * Dates are ISO strings: "YYYY-MM-DD", or "YYYY-MM-DDTHH:mm:ss" where a time is shown.
+ */
+
+export interface ReportOption {
+  id: string;
+  name: string;
 }
 
-export interface LearnerLoginRecord {
-  learnerId: string;
-  learnerName: string;
-  /** ISO date and time, "YYYY-MM-DDTHH:mm:ss". */
-  lastLoggedInAt: string;
+/** Choices shared by the report criteria dropdowns. */
+export interface ReportFilterOptions {
+  reportGroups: ReportOption[];
+  cohorts: ReportOption[];
+  workplaces: ReportOption[];
+  tutors: ReportOption[];
 }
 
-/** One row of the Progress Reviews Due report. Dates are ISO strings, "YYYY-MM-DD". */
-export interface ProgressReviewRecord {
+/** Fields the shared criteria can filter on. `null` means "not set". */
+export interface ReportRecordBase {
   id: string;
   learnerId: string;
   learnerName: string;
   tutorId: string;
   tutorName: string;
+  reportGroupId: string | null;
+  cohortId: string | null;
+  workplaceId: string | null;
+}
+
+export interface LearnerLoginRecord {
+  learnerId: string;
+  learnerName: string;
+  lastLoggedInAt: string;
+}
+
+export interface ProgressReviewRecord extends ReportRecordBase {
   /** Unique Learner Number. `null` when it has not been recorded. */
   uln: string | null;
   scheduledReviewDate: string;
@@ -27,31 +43,75 @@ export interface ProgressReviewRecord {
   tutorSignedDate: string | null;
   learnerSignedDate: string | null;
   employerSignedDate: string | null;
-  reportGroupId: string | null;
-  cohortId: string | null;
-  workplaceId: string | null;
   isLearnerArchived: boolean;
 }
 
-/** Criteria for the Progress Reviews Due report. An empty string means "any". */
-export interface ProgressReviewFilters {
-  reportGroupId: string;
-  cohortId: string;
-  workplaceId: string;
-  tutorId: string;
-  /** Archived learners are left out unless this is true. */
-  showArchived: boolean;
+export type TargetStatus = "behind" | "on-target" | "ahead";
+
+/** Used by "Learners Due to Complete" and "Learners on Target". */
+export interface LearnerTargetRecord extends ReportRecordBase {
+  cohortName: string;
+  workplaceName: string;
+  plannedEndDate: string;
+  /** Percentages from 0 to 100. */
+  progressPercent: number;
+  targetPercent: number;
+  actualProgressPercent: number;
+  expectedProgressPercent: number;
+  /** Negative when the learner is behind target. */
+  targetDeviation: number;
+  targetStatus: TargetStatus;
 }
 
-export interface ReportOption {
+export type VisitType = "remote" | "face-to-face";
+
+/** Used by "Completed visit" and "Planned visit". */
+export interface LearnerVisitRecord extends ReportRecordBase {
+  visitType: VisitType;
+  date: string;
+  location: string;
+  /** `null` when no expected progress is recorded for the visit. */
+  expectedProgressPercent: number | null;
+  isCancelled: boolean;
+}
+
+export interface IqaActionRecord {
   id: string;
-  name: string;
+  description: string;
+  timesUsed: number;
+  /** Date the count was last added to, used by the date criteria. */
+  lastUsedOn: string;
 }
 
-/** Choices offered by the Progress Reviews Due criteria dropdowns. */
-export interface ProgressReviewFilterOptions {
-  reportGroups: ReportOption[];
-  cohorts: ReportOption[];
-  workplaces: ReportOption[];
-  tutors: ReportOption[];
+export interface OffTheJobTargetRecord extends ReportRecordBase {
+  className: string;
+  placementName: string;
+  targetOtjHours: number;
+  plannedOtjHours: number;
+  actualOtjHours: number;
+  expectedOtjHoursToDate: number;
+  deviation: number;
+  targetDeviation: number;
+  targetStatus: TargetStatus;
+}
+
+export type OtjInactivityStatus =
+  | "over-4-weeks"
+  | "3-to-4-weeks"
+  | "2-to-3-weeks"
+  | "1-to-2-weeks"
+  | "learning-break";
+
+export interface OffTheJobInactivityRecord extends ReportRecordBase {
+  uln: string | null;
+  mainLearningAim: string;
+  learnerStatus: string;
+  progressPercent: number;
+  lastLearningActivityAt: string;
+  lastLearningActivityPlanAt: string;
+  lastCompletedProgressReviewAt: string;
+  lastOtjActivityAt: string;
+  daysSinceOtjActivity: number;
+  isOnBreakInLearning: boolean;
+  inactivityStatus: OtjInactivityStatus;
 }
