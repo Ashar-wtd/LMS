@@ -1,3 +1,4 @@
+import { FORM_PATHS } from "@/config/trainer-forms";
 import { TRAINER_REPORT_ROWS } from "@/config/trainer-reports";
 import { REPORTS, REPORTS_BASE_PATH } from "@/lib/reports/registry";
 import type { NavItem, UserMenuItem } from "@/types/navigation";
@@ -9,9 +10,20 @@ export const TRAINER_NAV_ITEMS: NavItem[] = [
     icon: "dashboard",
     breadcrumbParent: "Dashboards",
     subPages: [
-      { label: "Learner Forms", href: "/trainer/forms/learner-forms" },
+      { label: "Learner Forms", href: FORM_PATHS.learnerForms },
+      {
+        label: "Learning Activity Templates",
+        href: FORM_PATHS.learningActivityTemplates,
+      },
+      {
+        label: "Plan of activity/Action templates",
+        href: FORM_PATHS.planTemplates,
+      },
+      { label: "Written Questions", href: FORM_PATHS.writtenQuestions },
       { label: "My Profile", href: "/trainer/profile" },
       { label: "My Activity Log", href: "/trainer/activity" },
+      { label: "Learner Portfolio", href: "/trainer/learners" },
+      { label: "Learner Portfolio", href: "/trainer/portfolio" },
     ],
   },
   {

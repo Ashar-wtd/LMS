@@ -4,6 +4,8 @@ interface PanelProps {
   title: string;
   /** Use "h1" when the panel title is also the page title. */
   headingLevel?: "h1" | "h2";
+  /** Keep the title for screen readers only, when the title bar holds controls instead. */
+  hideTitle?: boolean;
   /** Control shown straight after the title. */
   afterTitle?: ReactNode;
   /** Control shown at the right end of the title bar. */
@@ -15,6 +17,7 @@ interface PanelProps {
 export function Panel({
   title,
   headingLevel: Heading = "h2",
+  hideTitle = false,
   afterTitle,
   action,
   children,
@@ -23,7 +26,11 @@ export function Panel({
     <section className="rounded-lg border border-neutral-200 bg-white">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-t-lg bg-neutral-100 px-4 py-3">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <Heading className="text-base font-semibold text-neutral-900">
+          <Heading
+            className={
+              hideTitle ? "sr-only" : "text-base font-semibold text-neutral-900"
+            }
+          >
             {title}
           </Heading>
           {afterTitle}

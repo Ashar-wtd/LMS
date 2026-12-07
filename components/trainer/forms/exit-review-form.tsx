@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { UserRound } from "lucide-react";
 import { FilledField, filledControlClass } from "@/components/ui/filled-field";
 import { Panel } from "@/components/ui/panel";
+import { SignatureField } from "@/components/ui/signature-field";
 import { EXIT_REVIEW_QUESTIONS } from "@/config/forms/exit-review";
 import { cn } from "@/lib/cn";
 import type { FormSignature } from "@/types/learner-forms";
@@ -10,11 +10,6 @@ interface ExitReviewFormProps {
   signature: FormSignature;
   /** Where "Cancel" goes. */
   cancelHref: string;
-}
-
-/** "2025-03-03" becomes "2025/03/03", as the design shows it. */
-function formatSignatureDate(iso: string): string {
-  return iso.replaceAll("-", "/");
 }
 
 export function ExitReviewForm({ signature, cancelHref }: ExitReviewFormProps) {
@@ -72,36 +67,7 @@ export function ExitReviewForm({ signature, cancelHref }: ExitReviewFormProps) {
       </Panel>
 
       <Panel title="Signature">
-        <div className="flex flex-wrap items-start justify-between gap-4 rounded-lg border border-neutral-200 bg-neutral-100 px-3 py-2.5">
-          <div>
-            <label className="flex items-center gap-2 text-sm text-neutral-900">
-              <input
-                type="checkbox"
-                name="signed"
-                aria-describedby="signature-statement"
-                className="size-4 accent-neutral-900"
-              />
-              Signature
-            </label>
-            <p
-              id="signature-statement"
-              className="mt-1.5 text-xs text-neutral-500"
-            >
-              I agree that the information provided here is an accurate account
-              of what has taken place.
-            </p>
-          </div>
-
-          <div className="text-right">
-            <p className="flex items-center justify-end gap-1.5 text-xs font-medium text-neutral-900">
-              <UserRound className="size-3.5" aria-hidden="true" />
-              {signature.signerName} ({signature.signerRole})
-            </p>
-            <p className="mt-1.5 text-xs text-neutral-500">
-              {formatSignatureDate(signature.date)}
-            </p>
-          </div>
-        </div>
+        <SignatureField signature={signature} />
       </Panel>
 
       <div className="flex justify-center">

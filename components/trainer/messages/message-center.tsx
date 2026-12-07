@@ -4,7 +4,8 @@ import { useState } from "react";
 import { ChatPanel } from "@/components/trainer/messages/chat-panel";
 import { ConversationList } from "@/components/trainer/messages/conversation-list";
 import { cn } from "@/lib/cn";
-import { filterConversations, getLocalIsoNow } from "@/lib/messages";
+import { getLocalIsoNow } from "@/lib/date";
+import { filterConversations } from "@/lib/messages";
 import type { Conversation, ConversationTab } from "@/types/messages";
 
 interface MessageCenterProps {

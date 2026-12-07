@@ -2,10 +2,11 @@ import { ChartLegend } from "@/components/charts/chart-legend";
 import { HorizontalBarChart } from "@/components/charts/horizontal-bar-chart";
 import { ProgressGauge } from "@/components/charts/progress-gauge";
 import type { ChartDatum } from "@/components/charts/types";
+import { CalendarCard } from "@/components/trainer/dashboard/calendar-card";
 import { LearnersDueTable } from "@/components/trainer/dashboard/learners-due-table";
 import { PieStatCard } from "@/components/trainer/dashboard/pie-stat-card";
 import { StatCard } from "@/components/trainer/dashboard/stat-card";
-import { VisitCalendar } from "@/components/trainer/dashboard/visit-calendar";
+import { TaskDueCard } from "@/components/trainer/dashboard/task-due-card";
 import { CHART_COLORS } from "@/config/chart-colors";
 import { getProgressColor, PROGRESS_BANDS } from "@/lib/progress-status";
 import type {
@@ -126,46 +127,9 @@ export function TrainerDashboardStats({ data }: TrainerDashboardStatsProps) {
     },
   ];
 
-  const tasksDue: ChartDatum[] = [
-    {
-      label: "Immediately",
-      value: data.tasksDue.immediately,
-      color: CHART_COLORS.purple,
-    },
-    {
-      label: "This week",
-      value: data.tasksDue.thisWeek,
-      color: CHART_COLORS.neutral,
-    },
-    {
-      label: "Next week",
-      value: data.tasksDue.nextWeek,
-      color: CHART_COLORS.amber,
-    },
-    {
-      label: "In two weeks",
-      value: data.tasksDue.inTwoWeeks,
-      color: CHART_COLORS.green,
-    },
-  ];
-
-  // Open the calendar on the month of the visit range, when there is one.
-  const calendarMonth = data.visitRange
-    ? {
-        year: Number(data.visitRange.start.slice(0, 4)),
-        month: Number(data.visitRange.start.slice(5, 7)) - 1,
-      }
-    : undefined;
-
   return (
     <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-      <StatCard kicker="Calendar">
-        {/* TODO: pass onRangeChange from a client component to reload the data. */}
-        <VisitCalendar
-          initialMonth={calendarMonth}
-          defaultRange={data.visitRange}
-        />
-      </StatCard>
+      <CalendarCard range={data.visitRange} />
 
       {visitGauges.map((gauge) => (
         <StatCard key={gauge.title} kicker="Statistics" title={gauge.title}>
@@ -229,12 +193,7 @@ export function TrainerDashboardStats({ data }: TrainerDashboardStatsProps) {
         data={progressReviewsDue}
       />
 
-      <StatCard kicker="Statistics" title="Task Due">
-        <HorizontalBarChart label="Tasks due" data={tasksDue} />
-        <div className="mt-5">
-          <ChartLegend items={tasksDue} />
-        </div>
-      </StatCard>
+      <TaskDueCard counts={data.tasksDue} />
     </div>
   );
 }

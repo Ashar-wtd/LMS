@@ -3,7 +3,7 @@ import { cn } from "@/lib/cn";
 
 interface LegendItem extends Omit<ChartDatum, "value"> {
   /** Shown after the label as "Label: value". Leave out for a label-only legend. */
-  value?: number;
+  value?: number | string;
 }
 
 interface ChartLegendProps {

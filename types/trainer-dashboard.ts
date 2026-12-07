@@ -52,3 +52,6 @@ export interface TrainerDashboardData {
     inTwoWeeks: number;
   };
 }
+
+/** Counts shown on the "Task Due" card. */
+export type TaskDueCounts = TrainerDashboardData["tasksDue"];

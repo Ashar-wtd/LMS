@@ -45,3 +45,38 @@ export function paginate<T>(
     pageCount,
   };
 }
+
+/** Placeholder for a run of skipped page numbers. */
+export const PAGE_GAP = "gap";
+
+/**
+ * Page numbers to show in a numbered pager, with PAGE_GAP where numbers are
+ * skipped. It keeps the first page, the last two and the pages around the
+ * current one: on page 1 of 68 that is 1, 2, 3, gap, 67, 68.
+ */
+export function getPageItems(
+  current: number,
+  pageCount: number,
+): (number | typeof PAGE_GAP)[] {
+  const wanted = [
+    1,
+    current - 1,
+    current,
+    current + 1,
+    pageCount - 1,
+    pageCount,
+  ];
+  // Near the start, show the first three so the row does not look sparse.
+  if (current <= 2) wanted.push(2, 3);
+
+  const pages = [...new Set(wanted)]
+    .filter((page) => page >= 1 && page <= pageCount)
+    .sort((a, b) => a - b);
+
+  return pages.flatMap((page, index) => {
+    const previous = pages[index - 1];
+    return previous !== undefined && page - previous > 1
+      ? [PAGE_GAP, page]
+      : [page];
+  });
+}

@@ -2,6 +2,7 @@ import {
   LearnerLink,
   ReportLink,
 } from "@/components/trainer/reports/report-links";
+import { getLearnerPath } from "@/config/learner-portfolio";
 import { formatOptionalDate, formatShortDate } from "@/lib/format";
 import { getProgressReviewsDue } from "@/lib/mock/reports";
 import {
@@ -58,7 +59,10 @@ export const progressReviewsDueReport = defineReport({
         review.actualReviewDate && (
           // TODO: point this at the real progress review page.
           <ReportLink
-            href={`/trainer/learners/${review.learnerId}/progress-reviews/${review.id}`}
+            href={getLearnerPath(
+              review.learnerId,
+              `progress-reviews/${review.id}`,
+            )}
           >
             {formatShortDate(review.actualReviewDate)}
           </ReportLink>

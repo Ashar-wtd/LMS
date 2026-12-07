@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { ProgressMeter } from "@/components/ui/progress-meter";
+import { getLearnerPath } from "@/config/learner-portfolio";
 
 const linkClass = "text-blue-600 hover:underline";
 
@@ -23,12 +24,9 @@ interface LearnerLinkProps {
   name: string;
 }
 
-/** Learner name linking to the learner's page. */
+/** Learner name linking to the learner's portfolio. */
 export function LearnerLink({ learnerId, name }: LearnerLinkProps) {
-  // TODO: point this at the real learner page.
-  return (
-    <ReportLink href={`/trainer/learners/${learnerId}`}>{name}</ReportLink>
-  );
+  return <ReportLink href={getLearnerPath(learnerId)}>{name}</ReportLink>;
 }
 
 interface ProgressBreakdownLinkProps {
@@ -48,7 +46,7 @@ export function ProgressBreakdownLink({
   return (
     // TODO: point this at the real progress breakdown page.
     <Link
-      href={`/trainer/learners/${learnerId}/progress`}
+      href={getLearnerPath(learnerId, "progress")}
       aria-label={`Progress breakdown for ${learnerName}`}
       className="inline-flex flex-col gap-1.5 rounded-md p-1 hover:bg-neutral-100"
     >

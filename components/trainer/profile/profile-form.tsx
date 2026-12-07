@@ -47,9 +47,10 @@ export function ProfileForm({ profile, timeZones }: ProfileFormProps) {
     INITIAL_STATE,
   );
   const [newFiles, setNewFiles] = useState<File[]>([]);
+  const [newLinks, setNewLinks] = useState<string[]>([]);
 
   /**
-   * Sends the form, adding the files picked in the attachments box.
+   * Sends the form, adding the files and links from the attachments box.
    * Submitting by hand, not through the form's `action`, stops React from
    * clearing what the user typed when the save fails.
    */
@@ -58,6 +59,7 @@ export function ProfileForm({ profile, timeZones }: ProfileFormProps) {
 
     const formData = new FormData(event.currentTarget);
     newFiles.forEach((file) => formData.append("attachments", file));
+    newLinks.forEach((link) => formData.append("attachmentLinks", link));
     startTransition(() => formAction(formData));
   }
 
@@ -137,7 +139,9 @@ export function ProfileForm({ profile, timeZones }: ProfileFormProps) {
           <AttachmentsField
             existing={profile.attachments}
             files={newFiles}
+            links={newLinks}
             onFilesChange={setNewFiles}
+            onLinksChange={setNewLinks}
           />
         </div>
       </section>

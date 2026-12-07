@@ -5,6 +5,9 @@ interface LearnerActivityFormProps {
   cohorts: CohortOption[];
   /** Page that receives `cohort` and `learner` as query parameters. */
   action: string;
+  /** Cohort and learner shown when the form first renders. */
+  defaultCohortId?: string;
+  defaultLearner?: string;
 }
 
 const fieldClass =
@@ -13,6 +16,8 @@ const fieldClass =
 export function LearnerActivityForm({
   cohorts,
   action,
+  defaultCohortId = "",
+  defaultLearner = "",
 }: LearnerActivityFormProps) {
   return (
     <form
@@ -31,7 +36,7 @@ export function LearnerActivityForm({
           <select
             id="cohort"
             name="cohort"
-            defaultValue=""
+            defaultValue={defaultCohortId}
             className={`${fieldClass} appearance-none pl-4 pr-9`}
           >
             <option value="">Any cohort</option>
@@ -60,6 +65,7 @@ export function LearnerActivityForm({
             id="learner"
             name="learner"
             type="search"
+            defaultValue={defaultLearner}
             placeholder="Search a learner"
             className={`${fieldClass} pl-4 pr-9`}
           />
