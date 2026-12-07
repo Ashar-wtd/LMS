@@ -72,3 +72,14 @@ export async function getConversations(): Promise<Conversation[]> {
     sampleConversation({ id: "6", name: "Miranda Blue", presence: "offline" }),
   ];
 }
+
+/**
+ * Conversations shown when Messages is opened from a learner's portfolio.
+ * Every learner id returns the same sample as the main Messages page.
+ * TODO: replace with a call to the messaging API for that learner.
+ */
+export async function getLearnerConversations(
+  learnerId: string,
+): Promise<Conversation[]> {
+  return learnerId ? getConversations() : [];
+}

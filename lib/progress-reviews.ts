@@ -1,10 +1,9 @@
+import { addDays, toDayNumber } from "@/lib/date";
 import type {
   ProgressReview,
   ProgressReviewStatus,
   ReviewPlan,
 } from "@/types/progress-reviews";
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** The most reviews "Plan All Review" will create in one go. */
 export const MAX_PLANNED_REVIEWS = 52;
@@ -47,19 +46,6 @@ export const REVIEW_STATUS_STYLES: Record<ProgressReviewStatus, StatusStyle> = {
     letter: "E",
   },
 };
-
-/** An ISO date as a count of days, so two dates can be subtracted. */
-function toDayNumber(iso: string): number {
-  const [year, month, day] = iso.split("-").map(Number);
-  return Date.UTC(year, month - 1, day) / DAY_MS;
-}
-
-/** An ISO date moved on by a number of days. */
-export function addDays(iso: string, days: number): string {
-  return new Date((toDayNumber(iso) + days) * DAY_MS)
-    .toISOString()
-    .slice(0, 10);
-}
 
 /**
  * Days between the scheduled and the actual date, e.g. "+112" when the review

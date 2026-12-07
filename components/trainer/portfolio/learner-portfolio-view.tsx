@@ -18,6 +18,7 @@ import { CHART_COLORS } from "@/config/chart-colors";
 import {
   getInformationLinks,
   getLearnerPath,
+  type PortfolioTab,
 } from "@/config/learner-portfolio";
 import { formatShortDate } from "@/lib/format";
 import type { LearnerPortfolio } from "@/types/learner-portfolio";
@@ -27,10 +28,15 @@ const twoDigits = (value: number) => String(value).padStart(2, "0");
 
 interface LearnerPortfolioViewProps {
   portfolio: LearnerPortfolio;
+  /** Which tab's shortcut buttons to show. The rest of the page is the same. */
+  activeTab?: PortfolioTab;
 }
 
-/** The "Activity" tab of a learner's portfolio. */
-export function LearnerPortfolioView({ portfolio }: LearnerPortfolioViewProps) {
+/** A learner's portfolio, as shown under the "Activity", "Manage" and "Progress" tabs. */
+export function LearnerPortfolioView({
+  portfolio,
+  activeTab = "Activity",
+}: LearnerPortfolioViewProps) {
   const { learnerId, progressPercent, planOfActivity, offTheJob } = portfolio;
 
   return (
@@ -46,7 +52,11 @@ export function LearnerPortfolioView({ portfolio }: LearnerPortfolioViewProps) {
         />
       </Panel>
 
-      <PortfolioNav learnerId={learnerId} activeTab="Activity" />
+      <PortfolioNav
+        learnerId={learnerId}
+        activeTab={activeTab}
+        progressPercent={progressPercent}
+      />
 
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
         <StatCard kicker="Statistics" title="Overall & target progress">

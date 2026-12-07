@@ -8,3 +8,18 @@ export function getLocalIsoNow(): string {
     `T${pad(now.getHours())}:${pad(now.getMinutes())}`
   );
 }
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** An ISO date, "YYYY-MM-DD", as a count of days, so two dates can be subtracted. */
+export function toDayNumber(iso: string): number {
+  const [year, month, day] = iso.split("-").map(Number);
+  return Date.UTC(year, month - 1, day) / DAY_MS;
+}
+
+/** An ISO date moved on by a number of days. A negative number moves it back. */
+export function addDays(iso: string, days: number): string {
+  return new Date((toDayNumber(iso) + days) * DAY_MS)
+    .toISOString()
+    .slice(0, 10);
+}

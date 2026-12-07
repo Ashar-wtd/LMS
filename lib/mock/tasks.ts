@@ -37,6 +37,36 @@ export async function getTrainerTasks(): Promise<TrainerTask[]> {
   ];
 }
 
+const LEARNER_TASK = {
+  title: "Please sign your progress review dated 19/06/2025",
+  learnerName: "John Doe",
+  cohortId: null,
+  setAt: "2025-06-19T04:10",
+  dueAt: "2025-06-17T01:23",
+  completedAt: "2025-07-01T00:00",
+};
+
+/**
+ * Sample tasks for one learner, copied from the design. Every learner id
+ * returns the same three.
+ * TODO: replace with a call to the tasks API.
+ */
+export async function getLearnerTasks(
+  learnerId: string,
+): Promise<TrainerTask[]> {
+  return [
+    {
+      ...LEARNER_TASK,
+      id: "1",
+      learnerId,
+      completedAt: null,
+      status: "overdue",
+    },
+    { ...LEARNER_TASK, id: "2", learnerId, status: "complete" },
+    { ...LEARNER_TASK, id: "3", learnerId, status: "complete" },
+  ];
+}
+
 /**
  * Sample entries for the top bar's task menu, copied from the design.
  * TODO: replace with a call to the tasks API.

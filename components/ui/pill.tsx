@@ -5,6 +5,7 @@ const TONE_CLASSES = {
   neutral: "bg-neutral-200 text-neutral-700",
   success: "bg-green-100 text-green-700",
   danger: "bg-red-100 text-red-600",
+  warning: "bg-amber-100 text-amber-800",
   info: "bg-sky-100 text-sky-700",
   accent: "bg-violet-100 text-violet-700",
 } as const;

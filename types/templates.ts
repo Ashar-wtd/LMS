@@ -112,6 +112,8 @@ export interface PlanTemplate extends PlanTemplateSummary {
 export interface LearningOutcome {
   id: string;
   code: string;
+  /** How the list at the top names the outcome, e.g. "Ref 1". Defaults to the code. */
+  ref?: string;
   title: string;
   criteria: { code: string; text: string }[];
   /** Notes on what the outcome covers, when the unit gives any. */

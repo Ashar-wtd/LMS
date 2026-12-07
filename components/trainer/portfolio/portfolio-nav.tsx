@@ -2,37 +2,60 @@ import Link from "next/link";
 import {
   Calendar,
   CalendarCheck,
+  ChartLine,
+  ChartPie,
   ChevronRight,
+  ClipboardCheck,
+  Download,
   Files,
   Globe,
   Layers,
   MessageCircle,
+  Presentation,
+  ScanSearch,
+  Target,
+  UserCheck,
   type LucideIcon,
 } from "lucide-react";
 import {
-  getActivityShortcuts,
   getPortfolioTabs,
-  type ActivityShortcutIcon,
+  getShortcuts,
+  type PortfolioTab,
+  type ShortcutIcon,
 } from "@/config/learner-portfolio";
 import { cn } from "@/lib/cn";
 
-const SHORTCUT_ICONS: Record<ActivityShortcutIcon, LucideIcon> = {
+const SHORTCUT_ICONS: Record<ShortcutIcon, LucideIcon> = {
   activity: Globe,
   evidence: Files,
   timesheet: CalendarCheck,
   visit: Calendar,
   message: MessageCircle,
   task: Layers,
+  download: Download,
+  witness: UserCheck,
+  aim: Target,
+  showcase: Presentation,
+  gap: ScanSearch,
+  journey: ChartLine,
+  scorecard: ClipboardCheck,
+  progress: ChartPie,
 };
 
 interface PortfolioNavProps {
   learnerId: string;
-  /** Label of the tab the current page belongs to. */
-  activeTab: string;
+  /** The tab the current page belongs to. Its shortcuts are shown. */
+  activeTab: PortfolioTab;
+  /** The learner's overall progress, shown on one of the Progress shortcuts. */
+  progressPercent: number;
 }
 
-/** Tabs across the top of a learner's portfolio, with the Activity shortcuts beneath. */
-export function PortfolioNav({ learnerId, activeTab }: PortfolioNavProps) {
+/** Tabs across the top of a learner's portfolio, with the active tab's shortcuts beneath. */
+export function PortfolioNav({
+  learnerId,
+  activeTab,
+  progressPercent,
+}: PortfolioNavProps) {
   return (
     <nav
       aria-label="Learner portfolio"
@@ -62,7 +85,7 @@ export function PortfolioNav({ learnerId, activeTab }: PortfolioNavProps) {
       </ul>
 
       <ul className="mt-4 flex flex-wrap gap-3">
-        {getActivityShortcuts(learnerId).map((shortcut) => {
+        {getShortcuts(learnerId, activeTab, progressPercent).map((shortcut) => {
           const Icon = SHORTCUT_ICONS[shortcut.icon];
 
           return (

@@ -1,4 +1,5 @@
-import type { TaskFilters, TrainerTask } from "@/types/tasks";
+import { addDays } from "@/lib/date";
+import type { TaskFilters, TaskStatus, TrainerTask } from "@/types/tasks";
 
 export const EMPTY_TASK_FILTERS: TaskFilters = {
   cohortId: "",
@@ -32,4 +33,36 @@ export function getTaskLearners(
     tasks.map((task) => [task.learnerId, task.learnerName]),
   );
   return Array.from(names, ([id, name]) => ({ id, name }));
+}
+
+/** Choices of the "Period" filter: how far back the date a task was set may be. */
+export const TASK_PERIODS = [
+  { days: 7, label: "Last 7 days" },
+  { days: 30, label: "Last 30 days" },
+  { days: 365, label: "Last 12 months" },
+];
+
+/** Filters on a learner's task list. `null` and "" mean "show all". */
+export interface LearnerTaskFilters {
+  /** Tasks set before this ISO date are left out. */
+  setSince: string | null;
+  status: TaskStatus | "";
+}
+
+/** The earliest "date set" a period allows, counting back from today. */
+export function getPeriodStart(today: string, days: number): string {
+  return addDays(today, -days);
+}
+
+/** A learner's tasks that match every filter that is set. */
+export function filterLearnerTasks(
+  tasks: TrainerTask[],
+  { setSince, status }: LearnerTaskFilters,
+): TrainerTask[] {
+  // ISO dates sort like text, so they can be compared as strings.
+  return tasks.filter(
+    (task) =>
+      (!setSince || task.setAt.slice(0, 10) >= setSince) &&
+      (!status || task.status === status),
+  );
 }
