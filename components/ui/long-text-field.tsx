@@ -1,7 +1,10 @@
 import { useId } from "react";
+import { cn } from "@/lib/cn";
 
 interface LongTextFieldProps {
   label: string;
+  /** Keep the label for screen readers only, when a heading above already names the box. */
+  hideLabel?: boolean;
   /** Field name the text is submitted as. */
   name: string;
   value?: string;
@@ -16,6 +19,7 @@ interface LongTextFieldProps {
  */
 export function LongTextField({
   label,
+  hideLabel = false,
   name,
   value,
   onChange,
@@ -25,7 +29,12 @@ export function LongTextField({
 
   return (
     <div>
-      <label htmlFor={id} className="text-xs font-semibold text-neutral-900">
+      <label
+        htmlFor={id}
+        className={
+          hideLabel ? "sr-only" : "text-xs font-semibold text-neutral-900"
+        }
+      >
         {label}
       </label>
       <textarea
@@ -35,7 +44,10 @@ export function LongTextField({
         value={value}
         onChange={onChange && ((event) => onChange(event.target.value))}
         placeholder="Write here"
-        className="mt-2 block w-full resize-y rounded-lg border border-neutral-200 bg-neutral-100 px-4 py-3 text-sm text-neutral-900 outline-none placeholder:text-neutral-400 focus:border-neutral-900"
+        className={cn(
+          "block w-full resize-y rounded-lg border border-neutral-200 bg-neutral-100 px-4 py-3 text-sm text-neutral-900 outline-none placeholder:text-neutral-400 focus:border-neutral-900",
+          !hideLabel && "mt-2",
+        )}
       />
     </div>
   );

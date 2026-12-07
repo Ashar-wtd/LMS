@@ -35,8 +35,9 @@ export interface FormInstanceFilterOptions {
 }
 
 export interface FormSignature {
-  signerName: string;
+  /** Left out when only the role is known, e.g. "Employer". */
+  signerName?: string;
   signerRole: string;
-  /** ISO date, "YYYY-MM-DD". */
-  date: string;
+  /** ISO date, "YYYY-MM-DD". Left out until there is a date to show. */
+  date?: string;
 }

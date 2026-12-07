@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, CircleMinus, CirclePlus } from "lucide-react";
+import { ChevronDown } from "lucide-react";
+import { CriteriaTree } from "@/components/trainer/templates/criteria-tree";
 import {
   primaryButtonClass,
   secondaryButtonClass,
@@ -14,7 +15,7 @@ import {
   getBranchIds,
   getCriteria,
   getFirstPathIds,
-  isCriterion,
+  toggleId,
 } from "@/lib/criteria-tree";
 import type { CriteriaNode } from "@/types/templates";
 
@@ -56,12 +57,6 @@ export function CriteriaPicker({
 
   const allBranchIds = getBranchIds(visibleTree);
   const isAllExpanded = allBranchIds.every((id) => expandedIds.includes(id));
-
-  function toggle(ids: string[], id: string): string[] {
-    return ids.includes(id)
-      ? ids.filter((other) => other !== id)
-      : [...ids, id];
-  }
 
   function handleSave() {
     onSave(getCriteria(tree).filter(({ id }) => selectedIds.includes(id)));
@@ -113,22 +108,13 @@ export function CriteriaPicker({
           </button>
         </div>
 
-        <ul className="divide-y divide-neutral-200 border-y border-neutral-200">
-          {visibleTree.map((node) => (
-            <TreeNode
-              key={node.id}
-              node={node}
-              expandedIds={expandedIds}
-              selectedIds={selectedIds}
-              onToggleExpanded={(id) =>
-                setExpandedIds((ids) => toggle(ids, id))
-              }
-              onToggleSelected={(id) =>
-                setSelectedIds((ids) => toggle(ids, id))
-              }
-            />
-          ))}
-        </ul>
+        <CriteriaTree
+          nodes={visibleTree}
+          expandedIds={expandedIds}
+          selectedIds={selectedIds}
+          onToggleExpanded={(id) => setExpandedIds((ids) => toggleId(ids, id))}
+          onToggleSelected={(id) => setSelectedIds((ids) => toggleId(ids, id))}
+        />
 
         <div className="flex justify-center gap-3">
           <button
@@ -148,70 +134,5 @@ export function CriteriaPicker({
         </div>
       </div>
     </Panel>
-  );
-}
-
-interface TreeNodeProps {
-  node: CriteriaNode;
-  expandedIds: string[];
-  selectedIds: string[];
-  onToggleExpanded: (id: string) => void;
-  onToggleSelected: (id: string) => void;
-}
-
-/** One line of the tree: a tick box for a criterion, or a row that opens a branch. */
-function TreeNode({ node, ...shared }: TreeNodeProps) {
-  if (isCriterion(node)) {
-    return (
-      <li>
-        <label className="flex items-start gap-3 py-2 text-xs text-neutral-900">
-          <input
-            type="checkbox"
-            checked={shared.selectedIds.includes(node.id)}
-            onChange={() => shared.onToggleSelected(node.id)}
-            className="mt-0.5 size-4 shrink-0 accent-neutral-900"
-          />
-          <span className="max-w-xl">{node.label}</span>
-        </label>
-      </li>
-    );
-  }
-
-  const isExpanded = shared.expandedIds.includes(node.id);
-  const children = node.children ?? [];
-  const ToggleIcon = isExpanded ? CircleMinus : CirclePlus;
-
-  return (
-    <li>
-      <button
-        type="button"
-        onClick={() => shared.onToggleExpanded(node.id)}
-        aria-expanded={isExpanded}
-        className="flex w-full items-center gap-3 py-2 text-left text-xs text-neutral-900 hover:bg-neutral-50"
-      >
-        <ToggleIcon className="size-4 shrink-0" aria-hidden="true" />
-        <span className="flex-1">{node.label}</span>
-        <ChevronDown
-          aria-hidden="true"
-          className={cn(
-            "mr-2 size-3.5 shrink-0 text-neutral-500 transition-transform",
-            isExpanded && "rotate-180",
-          )}
-        />
-      </button>
-
-      {isExpanded &&
-        (children.length > 0 ? (
-          <ul className="pl-6">
-            {children.map((child) => (
-              <TreeNode key={child.id} node={child} {...shared} />
-            ))}
-          </ul>
-        ) : (
-          <p className="py-2 pl-10 text-xs text-neutral-500">
-            Nothing to show here yet.
-          </p>
-        ))}
-    </li>
   );
 }

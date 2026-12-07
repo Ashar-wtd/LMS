@@ -8,6 +8,11 @@ export function getLearnerPath(learnerId: string, page = ""): string {
   return page ? `${base}/${page}` : base;
 }
 
+/** Address of the page that starts a new Plan Of Activity/action for a learner. */
+export function getNewPlanPath(learnerId: string): string {
+  return getLearnerPath(learnerId, "visits/plan/new");
+}
+
 export interface PortfolioLink {
   label: string;
   href: string;
@@ -33,7 +38,7 @@ export interface ActivityShortcut extends PortfolioLink {
   icon: ActivityShortcutIcon;
 }
 
-/** Shortcut buttons under the "Activity" tab. Only the first has a page so far. */
+/** Shortcut buttons under the "Activity" tab. "Timesheet", "Message" and "Task" are not designed yet. */
 export function getActivityShortcuts(learnerId: string): ActivityShortcut[] {
   return [
     {
