@@ -9,7 +9,11 @@ import { AutoSubmitSelect } from "@/components/ui/auto-submit-select";
 import { BackLink } from "@/components/ui/back-link";
 import { smallButtonClass } from "@/components/ui/button-styles";
 import { Panel } from "@/components/ui/panel";
-import { getLearnerPath, getNewPlanPath } from "@/config/learner-portfolio";
+import {
+  getLearnerPath,
+  getNewPlanPath,
+  getProgressReviewPath,
+} from "@/config/learner-portfolio";
 import { getScheduledVisits, getVisitLearners } from "@/lib/mock/visits";
 import type { ReportRow } from "@/lib/reports/types";
 import type { SearchParams } from "@/lib/search-params";
@@ -105,16 +109,13 @@ async function Visits({ params, searchParams }: PageProps) {
               Create new Plan Of Activity/action
               <Plus className="size-3.5" aria-hidden="true" />
             </Link>
-            {/* TODO: link this to the new progress review page once it is designed. */}
-            <button
-              type="button"
-              disabled
-              title="The progress review screen is not designed yet"
+            <Link
+              href={getProgressReviewPath(learnerId)}
               className={smallButtonClass}
             >
               Create new Progress Review
               <Plus className="size-3.5" aria-hidden="true" />
-            </button>
+            </Link>
           </div>
 
           <ReportTable headers={HEADERS} rows={visits.map(toRow)} />

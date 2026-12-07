@@ -21,8 +21,8 @@ interface TypeAndLocationProps {
   onChange: (changes: { visitType?: VisitType; location?: string }) => void;
 }
 
-/** "Type" choice and "Location" box shared by both visit panels. */
-function TypeAndLocation({
+/** "Type" choice and "Location" box, shared by every panel that describes a visit. */
+export function TypeAndLocation({
   groupName,
   visitType,
   location,

@@ -2,21 +2,24 @@ import { ChevronRight, CircleArrowRight } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 interface PlanSectionNavProps<Section extends string> {
+  /** What the list is, for screen readers, e.g. "Sections of the plan". */
+  label: string;
   /** Sections in the order they are filled in, with the text shown for each. */
   sections: Record<Section, string>;
   current: Section;
   onSelect: (section: Section) => void;
 }
 
-/** "Information & Options": switches between the sections of a plan. */
+/** "Information & Options": switches between the sections of a plan or a review. */
 export function PlanSectionNav<Section extends string>({
+  label,
   sections,
   current,
   onSelect,
 }: PlanSectionNavProps<Section>) {
   return (
     <nav
-      aria-label="Sections of the plan"
+      aria-label={label}
       className="rounded-lg border border-neutral-200 bg-white"
     >
       <h2 className="rounded-t-lg bg-neutral-100 px-4 py-3 text-sm font-semibold text-neutral-900">

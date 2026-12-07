@@ -13,6 +13,18 @@ export function getNewPlanPath(learnerId: string): string {
   return getLearnerPath(learnerId, "visits/plan/new");
 }
 
+/** Address of a learner's progress reviews, or of one review. */
+export function getProgressReviewPath(
+  learnerId: string,
+  reviewId = "",
+): string {
+  const page = "progress-reviews";
+  return getLearnerPath(
+    learnerId,
+    reviewId ? `${page}/${encodeURIComponent(reviewId)}` : page,
+  );
+}
+
 export interface PortfolioLink {
   label: string;
   href: string;

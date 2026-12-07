@@ -124,6 +124,7 @@ export function PlanForm({
 
       <div className="grid items-start gap-5 lg:grid-cols-[17rem_1fr]">
         <PlanSectionNav
+          label="Sections of the plan"
           sections={SECTIONS}
           current={section}
           onSelect={setSection}
