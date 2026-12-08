@@ -6,7 +6,12 @@ export type NavIconName =
   | "message"
   | "reports"
   | "resources"
-  | "help";
+  | "help"
+  | "evidence"
+  | "journals"
+  | "scorecard"
+  | "classroom"
+  | "progress";
 
 export interface NavItem {
   label: string;
@@ -39,4 +44,13 @@ export interface PortalUser {
   name: string;
   role: string;
   avatarUrl?: string;
+}
+
+/** Pages the frame itself links to, which differ between the portals. */
+export interface PortalLinks {
+  /** Where the logo goes. */
+  home: string;
+  /** The task list. One task is at this address followed by "/" and its id. */
+  tasks: string;
+  messages: string;
 }

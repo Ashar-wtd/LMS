@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { LearningActivityEditor } from "@/components/trainer/learning-activities/learning-activity-editor";
-import { getLearningActivity } from "@/lib/mock/learning-activities";
+import { LearningActivityView } from "@/components/trainer/learning-activities/learning-activity-view";
 
 export const metadata: Metadata = {
   title: "Learning Activity",
@@ -27,8 +25,7 @@ export default function LearningActivityPage({ params }: PageProps) {
 
 async function Activity({ params }: PageProps) {
   const { learnerId, activityRef } = await params;
-  const activity = await getLearningActivity(learnerId, activityRef);
-  if (!activity) notFound();
-
-  return <LearningActivityEditor learnerId={learnerId} activity={activity} />;
+  return (
+    <LearningActivityView learnerId={learnerId} activityRef={activityRef} />
+  );
 }

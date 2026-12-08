@@ -3,10 +3,7 @@
 import Link from "next/link";
 import { PopUpTable } from "@/components/trainer/portfolio/pop-up-table";
 import { Modal } from "@/components/ui/modal";
-import {
-  getProgressReviewPath,
-  type PortfolioPanel,
-} from "@/config/learner-portfolio";
+import { getProgressReviewPath } from "@/config/learner-portfolio";
 import { usePortfolioPanel } from "@/hooks/use-portfolio-panel";
 import { formatOptionalDate, formatShortDate } from "@/lib/format";
 import type { ReviewRecord } from "@/types/progress-reviews";
@@ -21,39 +18,27 @@ const HEADERS = [
 
 interface ReviewRecordsDialogProps {
   learnerId: string;
-  /** Which pop-up this is: the signed reviews or the cancelled ones. */
-  panel: Extract<PortfolioPanel, "progressReviews" | "cancellations">;
-  /** Title of the pop-up, without the count. */
-  title: string;
-  /** Shown instead of rows when there are none. */
-  emptyText: string;
   records: ReviewRecord[];
 }
 
-/**
- * "Progress Reviews" and "Cancellations" pop-ups on the portfolio. Both list
- * progress reviews in the same columns, and the date opens the review.
- */
+/** "Progress Reviews" pop-up on the portfolio: the signed reviews. The date opens the review. */
 export function ReviewRecordsDialog({
   learnerId,
-  panel: panelName,
-  title,
-  emptyText,
   records,
 }: ReviewRecordsDialogProps) {
-  const panel = usePortfolioPanel(panelName);
+  const panel = usePortfolioPanel("progressReviews");
   if (!panel.isOpen) return null;
 
   return (
     <Modal
       open
       size="lg"
-      title={`${title} (${records.length})`}
+      title={`Progress Reviews (${records.length})`}
       onClose={panel.close}
     >
       <PopUpTable
         headers={HEADERS}
-        emptyText={emptyText}
+        emptyText="This learner has no signed progress reviews yet."
         rows={records.map((record) => ({
           key: record.id,
           cells: [

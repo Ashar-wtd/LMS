@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { LearnerPortfolioView } from "@/components/trainer/portfolio/learner-portfolio-view";
-import { getLearnerPortfolio } from "@/lib/mock/learner-portfolio";
+import { PortfolioPage } from "@/components/trainer/portfolio/portfolio-page";
 
 export const metadata: Metadata = {
   title: "Manage Learner Portfolio",
@@ -27,8 +25,5 @@ export default function ManagePortfolioPage({
 
 async function Portfolio({ params }: ManagePortfolioPageProps) {
   const { learnerId } = await params;
-  const portfolio = await getLearnerPortfolio(learnerId);
-  if (!portfolio) notFound();
-
-  return <LearnerPortfolioView portfolio={portfolio} activeTab="Manage" />;
+  return <PortfolioPage learnerId={learnerId} activeTab="Manage" />;
 }

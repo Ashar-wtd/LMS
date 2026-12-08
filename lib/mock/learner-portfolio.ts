@@ -55,12 +55,14 @@ export async function getLearnerPortfolio(
       contactEmail: "johndoe123@gmail.com",
       documents: [],
     },
+    primaryTrainer: { name: "Cris Curtis", isOnline: true },
+    safeguarding: { email: "info@primelearning.uk", phone: "+4409988423" },
     counts: {
       plansOfActivity: 1,
       unitSummaries: 6,
       learningActivities: 2,
       progressReviews: 1,
-      cancellations: 1,
+      cancellations: 2,
       witnesses: 5,
     },
   };

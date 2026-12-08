@@ -6,6 +6,8 @@ import { Modal } from "@/components/ui/modal";
 import {
   getLearningActivityPath,
   getPlanPath,
+  isOwnPortfolio,
+  type PortfolioPanel,
 } from "@/config/learner-portfolio";
 import { usePortfolioPanel } from "@/hooks/use-portfolio-panel";
 import { ACTION_COMPLETED_LABEL } from "@/lib/learning-activities";
@@ -28,18 +30,28 @@ const cellClass = "px-2.5 py-3";
 
 interface LearningActivitiesDialogProps {
   learnerId: string;
-  list: LearningActivityList;
+  /** Which pop-up this is: the learner's activities, or the cancelled ones. */
+  panel: Extract<PortfolioPanel, "learningActivities" | "cancellations">;
+  /** Title of the pop-up, without the count. */
+  title: string;
+  /** Shown instead of rows when there are none. */
+  emptyText: string;
+  list: Pick<LearningActivityList, "activities" | "plans">;
 }
 
 /**
- * "Learning Activities" pop-up on the portfolio: a read-only list. Times are
+ * "Learning Activities" and "Cancellations" pop-ups on the portfolio. Both
+ * are a read-only list of learning activities in the same columns. Times are
  * corrected and activities unlocked on the Learning Activities page.
  */
 export function LearningActivitiesDialog({
   learnerId,
+  panel: panelName,
+  title,
+  emptyText,
   list,
 }: LearningActivitiesDialogProps) {
-  const panel = usePortfolioPanel("learningActivities");
+  const panel = usePortfolioPanel(panelName);
   if (!panel.isOpen) return null;
 
   const { activities, plans } = list;
@@ -48,7 +60,7 @@ export function LearningActivitiesDialog({
     <Modal
       open
       size="lg"
-      title={`Learning Activities (${activities.length})`}
+      title={`${title} (${activities.length})`}
       onClose={panel.close}
     >
       <div className="overflow-x-auto">
@@ -70,7 +82,7 @@ export function LearningActivitiesDialog({
             {activities.length === 0 && (
               <tr>
                 <td colSpan={HEADERS.length} className="py-6 text-neutral-500">
-                  This learner has no learning activities yet.
+                  {emptyText}
                 </td>
               </tr>
             )}
@@ -122,15 +134,18 @@ export function LearningActivitiesDialog({
         </table>
       </div>
 
-      <p className="mt-3 text-right text-xs">
-        <Link
-          href={getLearningActivityPath(learnerId)}
-          className="inline-flex items-center gap-1 text-neutral-900 underline underline-offset-2"
-        >
-          Open the Learning Activities page
-          <ArrowRight className="size-3.5" aria-hidden="true" />
-        </Link>
-      </p>
+      {/* The page is where a trainer corrects times and unlocks activities. */}
+      {panelName === "learningActivities" && !isOwnPortfolio(learnerId) && (
+        <p className="mt-3 text-right text-xs">
+          <Link
+            href={getLearningActivityPath(learnerId)}
+            className="inline-flex items-center gap-1 text-neutral-900 underline underline-offset-2"
+          >
+            Open the Learning Activities page
+            <ArrowRight className="size-3.5" aria-hidden="true" />
+          </Link>
+        </p>
+      )}
     </Modal>
   );
 }

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import {
   Calendar,
@@ -50,6 +51,8 @@ interface PortfolioNavProps {
   activeTab: PortfolioTab;
   /** The learner's overall progress, shown on one of the Progress shortcuts. */
   progressPercent: number;
+  /** Shown at the right of the tabs, such as the learner's trainer. */
+  aside?: ReactNode;
 }
 
 /** Tabs across the top of a learner's portfolio, with the active tab's shortcuts beneath. */
@@ -57,12 +60,29 @@ export function PortfolioNav({
   learnerId,
   activeTab,
   progressPercent,
+  aside,
 }: PortfolioNavProps) {
   return (
-    <nav
-      aria-label="Learner portfolio"
-      className="rounded-lg border border-neutral-200 bg-white p-4"
-    >
+    <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-neutral-200 bg-white p-4">
+      <nav aria-label="Learner portfolio">
+        <PortfolioLinks
+          learnerId={learnerId}
+          activeTab={activeTab}
+          progressPercent={progressPercent}
+        />
+      </nav>
+      {aside}
+    </div>
+  );
+}
+
+function PortfolioLinks({
+  learnerId,
+  activeTab,
+  progressPercent,
+}: Omit<PortfolioNavProps, "aside">) {
+  return (
+    <>
       <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
         {getPortfolioTabs(learnerId).map((tab) => {
           const isActive = tab.label === activeTab;
@@ -107,6 +127,6 @@ export function PortfolioNav({
           );
         })}
       </ul>
-    </nav>
+    </>
   );
 }

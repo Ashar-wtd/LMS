@@ -4,13 +4,11 @@ import { ReviewRecordsDialog } from "@/components/trainer/portfolio/review-recor
 import { UnitSummariesDialog } from "@/components/trainer/portfolio/unit-summaries-dialog";
 import { WitnessesDialog } from "@/components/trainer/portfolio/witnesses-dialog";
 import {
+  getCancelledActivities,
   getLearningActivities,
   getUnlockOptions,
 } from "@/lib/mock/learning-activities";
-import {
-  getCancelledReviews,
-  getSignedReviews,
-} from "@/lib/mock/progress-reviews";
+import { getSignedReviews } from "@/lib/mock/progress-reviews";
 import { getUnitSummaries } from "@/lib/mock/unit-summaries";
 import { getLearnerPlans } from "@/lib/mock/visits";
 import { getWitnesses } from "@/lib/mock/witnesses";
@@ -31,7 +29,7 @@ export async function PortfolioPopUps({ learnerId }: PortfolioPopUpsProps) {
     unitGroups,
     activityList,
     signedReviews,
-    cancelledReviews,
+    cancelledActivities,
     witnesses,
   ] = await Promise.all([
     getLearnerPlans(learnerId),
@@ -39,7 +37,7 @@ export async function PortfolioPopUps({ learnerId }: PortfolioPopUpsProps) {
     getUnitSummaries(learnerId),
     getLearningActivities(learnerId),
     getSignedReviews(learnerId),
-    getCancelledReviews(learnerId),
+    getCancelledActivities(learnerId),
     getWitnesses(learnerId),
   ]);
 
@@ -47,20 +45,20 @@ export async function PortfolioPopUps({ learnerId }: PortfolioPopUpsProps) {
     <>
       <PlanListDialog learnerId={learnerId} plans={plans} unlock={unlock} />
       <UnitSummariesDialog learnerId={learnerId} groups={unitGroups} />
-      <LearningActivitiesDialog learnerId={learnerId} list={activityList} />
-      <ReviewRecordsDialog
+      <LearningActivitiesDialog
         learnerId={learnerId}
-        panel="progressReviews"
-        title="Progress Reviews"
-        emptyText="This learner has no signed progress reviews yet."
-        records={signedReviews}
+        panel="learningActivities"
+        title="Learning Activities"
+        emptyText="This learner has no learning activities yet."
+        list={activityList}
       />
-      <ReviewRecordsDialog
+      <ReviewRecordsDialog learnerId={learnerId} records={signedReviews} />
+      <LearningActivitiesDialog
         learnerId={learnerId}
         panel="cancellations"
         title="Cancellations"
-        emptyText="This learner has no cancelled progress reviews."
-        records={cancelledReviews}
+        emptyText="This learner has no cancelled learning activities."
+        list={cancelledActivities}
       />
       <WitnessesDialog learnerId={learnerId} witnesses={witnesses} />
     </>

@@ -15,13 +15,16 @@ import {
 import { CheckboxGroup } from "@/components/ui/checkbox-group";
 import { DetailField } from "@/components/ui/detail-field";
 import { FilledField, filledControlClass } from "@/components/ui/filled-field";
+import { FormattingToolbar } from "@/components/ui/formatting-toolbar";
 import { LongTextField } from "@/components/ui/long-text-field";
 import { Panel } from "@/components/ui/panel";
 import { SignatureField } from "@/components/ui/signature-field";
 import {
   getLearnerUnitPath,
   getLearningActivityPath,
+  getPanelPath,
   getPlanPath,
+  isOwnPortfolio,
 } from "@/config/learner-portfolio";
 import { getLocalIsoNow } from "@/lib/date";
 import type {
@@ -79,7 +82,16 @@ export function LearningActivityEditor({
   const [message, setMessage] = useState("");
 
   const isReadOnly = activity.isCompleted;
-  const listHref = getLearningActivityPath(learnerId);
+  // The learner has no page listing their activities. They come from, and go
+  // back to, the pop-up on their dashboard.
+  const isOwn = isOwnPortfolio(learnerId);
+  const listHref = isOwn
+    ? getPanelPath(learnerId, "learningActivities")
+    : getLearningActivityPath(learnerId);
+  const trainer = { name: activity.trainerName, role: "Trainer" };
+  const learner = { name: activity.learnerName, role: "Learner" };
+  // Whoever is signed in writes to the other one.
+  const [sender, recipient] = isOwn ? [learner, trainer] : [trainer, learner];
 
   function selectSection(next: Section) {
     setSection(next);
@@ -108,10 +120,10 @@ export function LearningActivityEditor({
 
     const comment: PlanComment = {
       id: String(comments.length + 1),
-      fromName: activity.trainerName,
-      fromRole: "Trainer",
-      toName: activity.learnerName,
-      toRole: "Learner",
+      fromName: sender.name,
+      fromRole: sender.role,
+      toName: recipient.name,
+      toRole: recipient.role,
       sentAt: getLocalIsoNow(),
       isRead: false,
       text,
@@ -273,9 +285,15 @@ export function LearningActivityEditor({
             {section === "evidence" && (
               <>
                 {isReadOnly ? (
-                  <p className="min-h-20 whitespace-pre-wrap rounded-lg border border-neutral-200 bg-neutral-100 px-4 py-3 text-sm text-neutral-900">
-                    {evidence || "No evidence was written."}
-                  </p>
+                  // The same grey box as the text box it was typed into.
+                  <div className="rounded-lg border border-neutral-200 bg-neutral-100 px-4 py-3">
+                    <p className="min-h-16 whitespace-pre-wrap text-sm text-neutral-900">
+                      {evidence || "No evidence was written."}
+                    </p>
+                    <div className="mt-3">
+                      <FormattingToolbar />
+                    </div>
+                  </div>
                 ) : (
                   <LongTextField
                     label={SECTIONS.evidence}
@@ -421,7 +439,14 @@ export function LearningActivityEditor({
                   {cancelLink}
                 </>
               ) : isReadOnly ? (
-                cancelLink
+                // The design gives the completed evidence a black "Cancel".
+                section === "evidence" ? (
+                  <Link href={listHref} className={smallButtonClass}>
+                    Cancel
+                  </Link>
+                ) : (
+                  cancelLink
+                )
               ) : (
                 saveButtons
               )}

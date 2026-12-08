@@ -1,16 +1,20 @@
 import Link from "next/link";
 import type { LearnerPortfolio } from "@/types/learner-portfolio";
 
-type WorkplaceBarProps = Pick<
+interface WorkplaceBarProps extends Pick<
   LearnerPortfolio,
   "workplace" | "mentorName" | "phoneNumber" | "email"
->;
+> {
+  /** Page about the workplace, in the portal the bar is shown in. */
+  workplaceHref: string;
+}
 
 const linkClass = "underline underline-offset-2 hover:no-underline";
 
 /** Black strip with the learner's workplace and mentor contact details. */
 export function WorkplaceBar({
   workplace,
+  workplaceHref,
   mentorName,
   phoneNumber,
   email,
@@ -21,10 +25,7 @@ export function WorkplaceBar({
         <dt>Workplace :</dt>
         <dd>
           {/* TODO: point this at the real workplace page. */}
-          <Link
-            href={`/trainer/workplaces/${workplace.id}`}
-            className={linkClass}
-          >
+          <Link href={workplaceHref} className={linkClass}>
             {workplace.name}
           </Link>
         </dd>

@@ -1,7 +1,13 @@
 import { FORM_PATHS } from "@/config/trainer-forms";
 import { TRAINER_REPORT_ROWS } from "@/config/trainer-reports";
 import { REPORTS, REPORTS_BASE_PATH } from "@/lib/reports/registry";
-import type { NavItem, UserMenuItem } from "@/types/navigation";
+import type { NavItem, PortalLinks, UserMenuItem } from "@/types/navigation";
+
+export const TRAINER_PORTAL_LINKS: PortalLinks = {
+  home: "/trainer/dashboard",
+  tasks: "/trainer/tasks",
+  messages: "/trainer/messages",
+};
 
 export const TRAINER_NAV_ITEMS: NavItem[] = [
   {

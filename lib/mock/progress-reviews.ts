@@ -11,7 +11,6 @@ import type {
  */
 
 const SIGNED_REVIEW_ID = "3";
-const CANCELLED_REVIEW_ID = "cancelled-1";
 
 const REVIEWS: ProgressReview[] = [
   {
@@ -58,9 +57,6 @@ const SAMPLE_RECORD = {
   learnerSignedDate: "2025-02-10",
 };
 
-/** Ids of the reviews that can only be looked at: the signed one and the cancelled one. */
-const READ_ONLY_IDS = [SIGNED_REVIEW_ID, CANCELLED_REVIEW_ID];
-
 /**
  * The learner's signed progress reviews, for the pop-up on the portfolio.
  * TODO: replace with a call to the API for `learnerId`.
@@ -69,16 +65,6 @@ export async function getSignedReviews(
   learnerId: string,
 ): Promise<ReviewRecord[]> {
   return learnerId ? [{ ...SAMPLE_RECORD, id: SIGNED_REVIEW_ID }] : [];
-}
-
-/**
- * The learner's cancelled progress reviews, for the pop-up on the portfolio.
- * TODO: replace with a call to the API for `learnerId`.
- */
-export async function getCancelledReviews(
-  learnerId: string,
-): Promise<ReviewRecord[]> {
-  return learnerId ? [{ ...SAMPLE_RECORD, id: CANCELLED_REVIEW_ID }] : [];
 }
 
 /** A learner's progress reviews. Every learner id returns the same sample. */
@@ -116,7 +102,7 @@ export async function getProgressReview(
 ): Promise<ProgressReviewDetail | null> {
   const review = REVIEWS.find(({ id }) => id === reviewId) ?? REVIEWS[0];
 
-  if (READ_ONLY_IDS.includes(reviewId))
+  if (reviewId === SIGNED_REVIEW_ID)
     return getSignedReview(learnerId, reviewId);
 
   const unit = (id: string, name: string) => ({

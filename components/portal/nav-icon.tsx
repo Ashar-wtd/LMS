@@ -4,8 +4,13 @@ import {
   CircleHelp,
   ClipboardList,
   FolderOpen,
+  GraduationCap,
   LayoutDashboard,
+  ListChecks,
   MessageCircle,
+  NotebookText,
+  Target,
+  TrendingUp,
   type LucideIcon,
   type LucideProps,
 } from "lucide-react";
@@ -19,6 +24,11 @@ const ICONS: Record<NavIconName, LucideIcon> = {
   reports: ChartLine,
   resources: FolderOpen,
   help: CircleHelp,
+  evidence: ListChecks,
+  journals: NotebookText,
+  scorecard: Target,
+  classroom: GraduationCap,
+  progress: TrendingUp,
 };
 
 interface NavIconProps extends LucideProps {

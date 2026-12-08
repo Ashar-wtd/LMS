@@ -7,6 +7,10 @@ import { StatCard } from "@/components/trainer/dashboard/stat-card";
 import { TaskDueCard } from "@/components/trainer/dashboard/task-due-card";
 import { LearnerActivityForm } from "@/components/trainer/learner-activity-form";
 import { InformationOptions } from "@/components/trainer/portfolio/information-options";
+import {
+  LearnerWelcome,
+  PrimaryTrainerCard,
+} from "@/components/trainer/portfolio/learner-welcome";
 import { LearningAimsTable } from "@/components/trainer/portfolio/learning-aims-table";
 import { PortfolioPopUps } from "@/components/trainer/portfolio/portfolio-pop-ups";
 import { PortfolioNav } from "@/components/trainer/portfolio/portfolio-nav";
@@ -21,6 +25,8 @@ import {
   getInformationLinks,
   getLearnerPath,
   getPanelQuery,
+  isOwnPortfolio,
+  LEARNER_PORTAL_PATH,
   type PortfolioTab,
 } from "@/config/learner-portfolio";
 import { formatShortDate } from "@/lib/format";
@@ -35,30 +41,48 @@ interface LearnerPortfolioViewProps {
   activeTab?: PortfolioTab;
 }
 
-/** A learner's portfolio, as shown under each of its four tabs. */
+/**
+ * A learner's portfolio, as shown under each of its four tabs. A trainer sees
+ * it with the learner picker on top. The learner sees it as their dashboard.
+ */
 export function LearnerPortfolioView({
   portfolio,
   activeTab = "Activity",
 }: LearnerPortfolioViewProps) {
   const { learnerId, progressPercent, planOfActivity, offTheJob } = portfolio;
+  // The learner's own dashboard is this same page with a different top.
+  const isOwn = isOwnPortfolio(learnerId);
 
   return (
     <div className="space-y-5">
-      <h1 className="sr-only">{portfolio.learnerName}&apos;s portfolio</h1>
-
-      <Panel title="Learner's Activity">
-        <LearnerActivityForm
-          cohorts={[portfolio.cohort]}
-          action="/trainer/portfolio"
-          defaultCohortId={portfolio.cohort.id}
-          defaultLearner={portfolio.learnerName}
+      {isOwn ? (
+        <LearnerWelcome
+          learnerName={portfolio.learnerName}
+          safeguarding={portfolio.safeguarding}
+          helpHref={`${LEARNER_PORTAL_PATH}/help`}
         />
-      </Panel>
+      ) : (
+        <>
+          <h1 className="sr-only">{portfolio.learnerName}&apos;s portfolio</h1>
+
+          <Panel title="Learner's Activity">
+            <LearnerActivityForm
+              cohorts={[portfolio.cohort]}
+              action="/trainer/portfolio"
+              defaultCohortId={portfolio.cohort.id}
+              defaultLearner={portfolio.learnerName}
+            />
+          </Panel>
+        </>
+      )}
 
       <PortfolioNav
         learnerId={learnerId}
         activeTab={activeTab}
         progressPercent={progressPercent}
+        aside={
+          isOwn && <PrimaryTrainerCard trainer={portfolio.primaryTrainer} />
+        }
       />
 
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
@@ -138,6 +162,11 @@ export function LearnerPortfolioView({
 
       <WorkplaceBar
         workplace={portfolio.workplace}
+        workplaceHref={
+          isOwn
+            ? `${LEARNER_PORTAL_PATH}/workplace`
+            : `/trainer/workplaces/${portfolio.workplace.id}`
+        }
         mentorName={portfolio.mentorName}
         phoneNumber={portfolio.phoneNumber}
         email={portfolio.email}
@@ -145,11 +174,15 @@ export function LearnerPortfolioView({
 
       <div className="grid items-start gap-5 xl:grid-cols-3">
         <div className="xl:col-span-2">
-          <LearningAimsTable aims={portfolio.learningAims} />
+          <LearningAimsTable
+            aims={portfolio.learningAims}
+            startCollapsed={isOwn}
+          />
         </div>
         <InformationOptions
           learnerName={portfolio.learnerName}
-          profile={portfolio.profile}
+          // A learner reaches their own profile from the menu under their name.
+          profile={isOwn ? undefined : portfolio.profile}
           links={getInformationLinks(portfolio)}
         />
       </div>

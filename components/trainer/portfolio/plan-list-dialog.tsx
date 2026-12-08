@@ -7,6 +7,7 @@ import { Modal } from "@/components/ui/modal";
 import {
   getLearningActivityPath,
   getPlanPath,
+  isOwnPortfolio,
 } from "@/config/learner-portfolio";
 import { usePortfolioPanel } from "@/hooks/use-portfolio-panel";
 import { formatOptionalDate, formatShortDate } from "@/lib/format";
@@ -43,6 +44,8 @@ export function PlanListDialog({
   unlock,
 }: PlanListDialogProps) {
   const panel = usePortfolioPanel("plans");
+  // Only a trainer can unlock a plan. The learner just sees who locked it.
+  const canUnlock = !isOwnPortfolio(learnerId);
 
   const [plans, setPlans] = useState(initialPlans);
   // Id of the plan being unlocked. Its pop-up takes the place of the list.
@@ -156,7 +159,8 @@ export function PlanListDialog({
                 </td>
                 <td className="px-3 py-3">{plan.futurePlannedTaskCount}</td>
                 <td className="px-3 py-3">
-                  {plan.lockedBy ? (
+                  {plan.lockedBy && !canUnlock && plan.lockedBy}
+                  {plan.lockedBy && canUnlock ? (
                     <button
                       type="button"
                       onClick={() => setUnlockingId(plan.id)}
@@ -166,7 +170,7 @@ export function PlanListDialog({
                       {plan.lockedBy}
                     </button>
                   ) : (
-                    "Not locked"
+                    !plan.lockedBy && "Not locked"
                   )}
                 </td>
               </tr>

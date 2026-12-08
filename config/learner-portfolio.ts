@@ -2,8 +2,33 @@ import type { LearnerPortfolio } from "@/types/learner-portfolio";
 
 export const LEARNERS_BASE_PATH = "/trainer/learners";
 
-/** Address of a learner's portfolio, or of a page inside it. */
+/** Where the learner's own portal lives. */
+export const LEARNER_PORTAL_PATH = "/learner";
+
+/**
+ * Used in place of a learner id in the learner's own portal, where the
+ * learner is whoever is signed in. Pass it wherever a learner id is asked
+ * for: the addresses then point into the learner's portal, and the parts
+ * only a trainer may use are left out (see `isOwnPortfolio`).
+ * TODO: the API should read "me" as the signed-in learner.
+ */
+export const OWN_PORTFOLIO_ID = "me";
+
+/** True in the learner's own portal, false when a trainer looks at a learner. */
+export function isOwnPortfolio(learnerId: string): boolean {
+  return learnerId === OWN_PORTFOLIO_ID;
+}
+
+/**
+ * Address of a learner's portfolio, or of a page inside it. For a trainer
+ * that is under the learner's id. In the learner's own portal the portfolio
+ * is the dashboard, and its pages sit straight under "/learner".
+ */
 export function getLearnerPath(learnerId: string, page = ""): string {
+  if (isOwnPortfolio(learnerId)) {
+    return `${LEARNER_PORTAL_PATH}/${page || "dashboard"}`;
+  }
+
   const base = `${LEARNERS_BASE_PATH}/${encodeURIComponent(learnerId)}`;
   return page ? `${base}/${page}` : base;
 }
@@ -204,7 +229,7 @@ export function getShortcuts(
       shortcut(`Progress (${progressPercent}%)`, "progress", "progress-detail"),
     ];
   }
-  return [
+  const shortcuts = [
     shortcut("Activity", "activity", "activity"),
     shortcut(
       "Learning Activity Evidence",
@@ -213,6 +238,12 @@ export function getShortcuts(
     ),
     shortcut("Timesheet", "timesheet", "timesheet"),
     shortcut("Visit", "visit", "visits"),
+  ];
+  // In the learner's own portal, messages and tasks are in the sidebar instead.
+  if (isOwnPortfolio(learnerId)) return shortcuts;
+
+  return [
+    ...shortcuts,
     shortcut("Message", "message", "messages"),
     shortcut("Task", "task", "tasks"),
   ];

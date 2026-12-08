@@ -5,7 +5,12 @@ import { CurrentBreadcrumbs } from "@/components/portal/current-breadcrumbs";
 import { IconBadgeLink } from "@/components/portal/icon-badge-button";
 import { TaskMenu } from "@/components/portal/task-menu";
 import { UserMenu } from "@/components/portal/user-menu";
-import type { NavItem, PortalUser, UserMenuItem } from "@/types/navigation";
+import type {
+  NavItem,
+  PortalLinks,
+  PortalUser,
+  UserMenuItem,
+} from "@/types/navigation";
 import type { TaskMenuData } from "@/types/tasks";
 
 interface TopbarProps {
@@ -13,6 +18,7 @@ interface TopbarProps {
   navItems: NavItem[];
   user: PortalUser;
   userMenuItems: UserMenuItem[];
+  links: PortalLinks;
   taskMenu: TaskMenuData;
   onOpenMobileNav: () => void;
 }
@@ -21,6 +27,7 @@ export function Topbar({
   navItems,
   user,
   userMenuItems,
+  links,
   taskMenu,
   onOpenMobileNav,
 }: TopbarProps) {
@@ -43,9 +50,9 @@ export function Topbar({
 
       <div className="flex items-center gap-2">
         <AccountSearch />
-        <TaskMenu data={taskMenu} />
+        <TaskMenu data={taskMenu} tasksHref={links.tasks} />
         {/* TODO: replace the placeholder count with the real unread count. */}
-        <IconBadgeLink label="Messages" href="/trainer/messages" count={1}>
+        <IconBadgeLink label="Messages" href={links.messages} count={1}>
           <MessageCircle className="size-5" aria-hidden="true" />
         </IconBadgeLink>
         <UserMenu user={user} items={userMenuItems} />

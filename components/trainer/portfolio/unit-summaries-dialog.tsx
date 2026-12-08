@@ -8,7 +8,10 @@ import {
 } from "@/components/trainer/portfolio/reassign-dialog";
 import { smallButtonClass } from "@/components/ui/button-styles";
 import { Modal } from "@/components/ui/modal";
-import { getProgressDetailPath } from "@/config/learner-portfolio";
+import {
+  getProgressDetailPath,
+  isOwnPortfolio,
+} from "@/config/learner-portfolio";
 import { usePortfolioPanel } from "@/hooks/use-portfolio-panel";
 import type { UnitSummaryGroup } from "@/types/unit-summaries";
 
@@ -29,6 +32,8 @@ export function UnitSummariesDialog({
   groups: initialGroups,
 }: UnitSummariesDialogProps) {
   const panel = usePortfolioPanel("unitSummaries");
+  // Only a trainer can reassign an action. The learner just sees who it is with.
+  const canReassign = !isOwnPortfolio(learnerId);
   const [groups, setGroups] = useState(initialGroups);
   // Id of the unit summary being reassigned. Its pop-up takes the place of the list.
   const [reassigningId, setReassigningId] = useState<string | null>(null);
@@ -105,7 +110,7 @@ export function UnitSummariesDialog({
                 <th scope="col" className={`${headerClass} w-36`}>
                   Action Required By
                 </th>
-                <th scope="col" className={`${headerClass} w-24`}>
+                <th scope="col" className={`${headerClass} w-28`}>
                   Action
                 </th>
               </tr>
@@ -121,14 +126,18 @@ export function UnitSummariesDialog({
                   </th>
                   <td className={cellClass}>{unit.progressPercent}%</td>
                   <td className={cellClass}>
-                    <button
-                      type="button"
-                      onClick={() => setReassigningId(unit.id)}
-                      aria-label={`${unit.actionRequiredBy}: reassign the action on ${unit.name}`}
-                      className="text-blue-600 hover:underline"
-                    >
-                      {unit.actionRequiredBy}
-                    </button>
+                    {canReassign ? (
+                      <button
+                        type="button"
+                        onClick={() => setReassigningId(unit.id)}
+                        aria-label={`${unit.actionRequiredBy}: reassign the action on ${unit.name}`}
+                        className="text-blue-600 hover:underline"
+                      >
+                        {unit.actionRequiredBy}
+                      </button>
+                    ) : (
+                      unit.actionRequiredBy
+                    )}
                   </td>
                   <td className={cellClass}>
                     <Link
@@ -136,7 +145,7 @@ export function UnitSummariesDialog({
                       aria-label={`View ${unit.name}`}
                       className={`${smallButtonClass} h-6 w-full justify-center`}
                     >
-                      View
+                      {canReassign ? "View" : "View Details"}
                     </Link>
                   </td>
                 </tr>

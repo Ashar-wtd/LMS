@@ -17,12 +17,19 @@ import type { LearningAim } from "@/types/learner-portfolio";
 
 interface LearningAimsTableProps {
   aims: LearningAim[];
+  /** Start with every aim closed, instead of the first one open. */
+  startCollapsed?: boolean;
 }
 
 /** Learning aims with their progress. Each row expands to show the aim's details. */
-export function LearningAimsTable({ aims }: LearningAimsTableProps) {
-  // The first aim starts open, as in the design.
-  const [openIds, setOpenIds] = useState<string[]>(aims[0] ? [aims[0].id] : []);
+export function LearningAimsTable({
+  aims,
+  startCollapsed = false,
+}: LearningAimsTableProps) {
+  // For a trainer the first aim starts open, as in the design.
+  const [openIds, setOpenIds] = useState<string[]>(
+    aims[0] && !startCollapsed ? [aims[0].id] : [],
+  );
 
   function toggle(id: string) {
     setOpenIds((ids) =>

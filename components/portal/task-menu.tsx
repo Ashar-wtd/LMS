@@ -16,10 +16,12 @@ import type { TaskMenuData } from "@/types/tasks";
 
 interface TaskMenuProps {
   data: TaskMenuData;
+  /** The task list. One task is at this address followed by "/" and its id. */
+  tasksHref: string;
 }
 
 /** Top bar button that opens a short list of the most recent tasks. */
-export function TaskMenu({ data }: TaskMenuProps) {
+export function TaskMenu({ data, tasksHref }: TaskMenuProps) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const panelId = useId();
@@ -58,7 +60,7 @@ export function TaskMenu({ data }: TaskMenuProps) {
                 return (
                   <li key={task.id}>
                     <Link
-                      href={`/trainer/tasks/${task.id}`}
+                      href={`${tasksHref}/${task.id}`}
                       onClick={close}
                       className="flex items-center justify-between gap-3 rounded-md px-3 py-2.5 hover:bg-neutral-100"
                     >
@@ -94,7 +96,7 @@ export function TaskMenu({ data }: TaskMenuProps) {
           )}
 
           <Link
-            href="/trainer/tasks"
+            href={tasksHref}
             onClick={close}
             className="flex items-center justify-center gap-1.5 rounded-md px-3 py-2.5 text-xs font-medium text-blue-600 hover:bg-neutral-100"
           >

@@ -62,10 +62,7 @@ export interface UnitProgression {
   changePercent: number | null;
 }
 
-/**
- * One row of the "Progress Reviews" and "Cancellations" pop-ups on the
- * portfolio: a review that was signed, or one that was cancelled.
- */
+/** One row of the "Progress Reviews" pop-up on the portfolio: a review that was signed. */
 export interface ReviewRecord {
   id: string;
   /** Short labels of the units the review covered, e.g. "[Unit 01]". */

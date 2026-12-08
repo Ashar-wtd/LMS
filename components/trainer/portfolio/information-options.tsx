@@ -10,8 +10,8 @@ const itemClass = "border-b border-neutral-200 last:border-b-0";
 
 interface InformationOptionsProps {
   learnerName: string;
-  /** Shown by the first row, which opens the profile pop-up. */
-  profile: LearnerProfile;
+  /** Shown by a first row that opens the profile pop-up. Leave out to have no such row. */
+  profile?: LearnerProfile;
   links: PortfolioLink[];
 }
 
@@ -27,13 +27,15 @@ export function InformationOptions({
         Information & Options
       </h2>
       <ul className="px-1 py-1">
-        <li className={itemClass}>
-          <LearnerProfileRow
-            learnerName={learnerName}
-            profile={profile}
-            className={rowClass}
-          />
-        </li>
+        {profile && (
+          <li className={itemClass}>
+            <LearnerProfileRow
+              learnerName={learnerName}
+              profile={profile}
+              className={rowClass}
+            />
+          </li>
+        )}
         {links.map((link) => (
           <li key={link.href} className={itemClass}>
             <Link

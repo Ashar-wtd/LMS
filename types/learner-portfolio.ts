@@ -57,6 +57,10 @@ export interface LearnerPortfolio {
   email: string | null;
   learningAims: LearningAim[];
   profile: LearnerProfile;
+  /** Shown to the learner beside the tabs of their dashboard. */
+  primaryTrainer: { name: string; isOnline: boolean; avatarUrl?: string };
+  /** How the learner reaches the safeguarding team. */
+  safeguarding: { email: string; phone: string };
   /** Counts shown beside the links under "Information & Options". */
   counts: {
     plansOfActivity: number;

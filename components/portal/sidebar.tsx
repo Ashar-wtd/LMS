@@ -17,6 +17,8 @@ import type { NavItem } from "@/types/navigation";
 
 interface SidebarProps {
   items: NavItem[];
+  /** Where the logo goes: the portal's first page. */
+  homeHref: string;
   /** Icon-only mode. Applies from the `lg` breakpoint up. */
   collapsed: boolean;
   onToggleCollapsed: () => void;
@@ -27,6 +29,7 @@ interface SidebarProps {
 
 export function Sidebar({
   items,
+  homeHref,
   collapsed,
   onToggleCollapsed,
   onNavigate,
@@ -49,7 +52,7 @@ export function Sidebar({
           collapsed && "lg:h-auto lg:flex-col lg:gap-2 lg:px-0 lg:pt-3.5",
         )}
       >
-        <Link href="/trainer/dashboard" onClick={onNavigate}>
+        <Link href={homeHref} onClick={onNavigate}>
           <span className={cn("block", collapsed && "lg:hidden")}>
             <Logo />
           </span>

@@ -1,3 +1,4 @@
+import { isOwnPortfolio } from "@/config/learner-portfolio";
 import type {
   LearningActivityDetail,
   LearningActivityList,
@@ -10,7 +11,7 @@ const SAMPLE_RESOURCE = {
 };
 
 /** References of the sample activities that are completed. */
-const COMPLETED_REFS = ["AS1"];
+const COMPLETED_REFS = ["AS1", "PRJ1"];
 
 /**
  * Sample learning activities copied from the design: one completed, and one
@@ -51,6 +52,35 @@ export async function getLearningActivities(
 }
 
 /**
+ * The learner's cancelled learning activities, for the "Cancellations" pop-up
+ * on the portfolio. Sample copied from the design.
+ * TODO: replace with a call to the learning activity API for `learnerId`.
+ */
+export async function getCancelledActivities(
+  learnerId: string,
+): Promise<Pick<LearningActivityList, "activities" | "plans">> {
+  // The sample is the same for every learner, so `learnerId` is not used yet.
+  void learnerId;
+
+  const cancelled = {
+    date: "2025-01-03",
+    method: "Assignment",
+    trainerMinutes: 0,
+    learnerMinutes: 0,
+    planId: null,
+    actionRequiredBy: null,
+  };
+
+  return {
+    activities: [
+      { ...cancelled, id: "1", title: "UI UX Design for onefile", ref: "AS1" },
+      { ...cancelled, id: "2", title: "UX Design", ref: "PRJ1" },
+    ],
+    plans: [],
+  };
+}
+
+/**
  * Who a locked learning activity or plan of the learner can be unlocked to.
  * TODO: replace with a call to the API for `learnerId`.
  */
@@ -79,6 +109,8 @@ export async function getLearningActivity(
 ): Promise<LearningActivityDetail | null> {
   const ref = activityRef.toUpperCase();
   const isCompleted = COMPLETED_REFS.includes(ref);
+  // Whoever is signed in is the one who can sign next.
+  const isLearnerSigningNext = !isCompleted && isOwnPortfolio(learnerId);
 
   return {
     ref,
@@ -123,15 +155,16 @@ export async function getLearningActivity(
         id: `learner-${learnerId}`,
         signerName: "John Doe",
         signerRole: "Learner",
-        date: "2025-03-03",
-        isSigned: true,
-        canSign: false,
+        // In the learner's own portal the activity is still theirs to sign.
+        ...(isLearnerSigningNext
+          ? { isSigned: false, canSign: true }
+          : { date: "2025-03-03", isSigned: true, canSign: false }),
       },
       {
         id: "trainer",
         signerRole: "Trainer",
         isSigned: isCompleted,
-        canSign: !isCompleted,
+        canSign: !isCompleted && !isLearnerSigningNext,
       },
     ],
     trainerName: "Joe Arther",
