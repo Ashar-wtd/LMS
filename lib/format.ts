@@ -27,3 +27,13 @@ export function formatDateTimeWithSeconds(iso: string): string {
 export function formatOptionalDate(iso: string | null): string {
   return iso ? formatShortDate(iso) : "";
 }
+
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+/** "2025-02-10" becomes "Mon 10/02/2025". */
+export function formatWeekdayDate(iso: string): string {
+  const [year, month, day] = iso.split("-").map(Number);
+  // Built in UTC so the weekday is the same whatever the time zone.
+  const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+  return `${WEEKDAYS[weekday]} ${formatShortDate(iso)}`;
+}

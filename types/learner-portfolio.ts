@@ -16,6 +16,22 @@ export interface LearningAim {
   iqaName: string | null;
 }
 
+/** A document attached to the learner's profile, such as a CV. */
+export interface ProfileDocument {
+  name: string;
+  url: string;
+}
+
+/** What the "Profile" pop-up shows. A value is `null` when it was not provided. */
+export interface LearnerProfile {
+  placeOfStudyOrWork: string | null;
+  studyOrWorkAddress: string | null;
+  contactTelephone: string | null;
+  contactEmail: string | null;
+  /** CV and other documents. */
+  documents: ProfileDocument[];
+}
+
 /** Everything the learner portfolio page shows. */
 export interface LearnerPortfolio {
   learnerId: string;
@@ -40,6 +56,7 @@ export interface LearnerPortfolio {
   phoneNumber: string | null;
   email: string | null;
   learningAims: LearningAim[];
+  profile: LearnerProfile;
   /** Counts shown beside the links under "Information & Options". */
   counts: {
     plansOfActivity: number;

@@ -96,3 +96,66 @@ export interface Scorecard {
   status: ScorecardStatus;
   sections: ScorecardSection[];
 }
+
+/** A learning aim's card on the Progress page, for one unit of that aim. */
+export interface UnitProgressCard {
+  /** Id of the unit, for the link to its details. */
+  unitId: string;
+  aimName: string;
+  /** Progress that has been signed off, in percent. */
+  actualPercent: number;
+  /** The same with learning activities that are still pending counted in. */
+  actualWithPendingPercent: number;
+  unitProgressPercent: number;
+  unitProgressWithPendingPercent: number;
+  /** The unit's outcomes, listed in the detailed view. */
+  outcomes: { title: string; progressPercent: number }[];
+}
+
+/** The Progress page: the aims that have a "Unit 1", those with a "Unit 2", and so on. */
+export interface ProgressOverview {
+  units: { number: number; cards: UnitProgressCard[] }[];
+}
+
+/** An outcome of a unit, with the criteria shown on its tab. */
+export interface UnitOutcomeProgress {
+  id: string;
+  number: number;
+  title: string;
+  progressPercent: number;
+  criteria: GapCriterion[];
+}
+
+/** A message about a unit between the trainer and the learner. */
+export interface UnitComment {
+  id: string;
+  /** Names with the role in brackets, e.g. "Tahmidul Hassan (Trainer)". */
+  from: string;
+  to: string;
+  /** ISO date and time, "YYYY-MM-DDTHH:mm". */
+  sentAt: string;
+  isRead: boolean;
+  text: string;
+}
+
+/** Everything on the Progress Unit Details page. */
+export interface UnitProgressDetail {
+  id: string;
+  number: number;
+  /** "Unit 01" */
+  code: string;
+  title: string;
+  learnerName: string;
+  aimName: string;
+  awardingBodyRegistration: string;
+  /** False while no Internal Quality Assurer is assigned, which blocks sign-off. */
+  hasQualityAssurer: boolean;
+  /** The units of the same learning aim, for the "Unit" dropdown. */
+  aimUnits: { id: string; number: number }[];
+  outcomes: UnitOutcomeProgress[];
+  relatedActivities: string[];
+  attachments: string[];
+  comments: UnitComment[];
+  /** How the signed-in user is named on a comment they send. */
+  senderName: string;
+}

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { LearnerPicker } from "@/components/trainer/templates/learner-picker";
+import { PlanVisitSummary } from "@/components/trainer/templates/plan-visit-summary";
 import {
   PlanTaskCard,
   TaskField,
@@ -11,7 +12,6 @@ import {
   primaryButtonClass,
   secondaryButtonClass,
 } from "@/components/ui/button-styles";
-import { CheckboxGroup } from "@/components/ui/checkbox-group";
 import { CollapsibleBlock } from "@/components/ui/collapsible-block";
 import { DetailField } from "@/components/ui/detail-field";
 import { InlineSelect } from "@/components/ui/inline-select";
@@ -30,8 +30,6 @@ import type {
   PlanTemplate,
   PlanVisit,
 } from "@/types/templates";
-
-const FACE_TO_FACE = "Face-to-face visit";
 
 /** The three tick boxes that narrow the list of learners. */
 const LEARNER_FILTERS = {
@@ -163,49 +161,7 @@ export function AssignPlan({
       {chosenCount > 0 && (
         <>
           <Panel title="Schedules and Appointments" action={signedNote}>
-            <div className="grid gap-6 md:grid-cols-2">
-              <VisitColumn title="This Plan Of Activity/action Visit">
-                <DetailField label="Title">{visit.title}</DetailField>
-                <DetailField label="Date">
-                  {formatShortDate(visit.date)}
-                </DetailField>
-                <DetailField label="Type">
-                  <VisitTypeBox isFaceToFace={visit.isFaceToFace} />
-                </DetailField>
-                <DetailField label="Learner Status">
-                  {visit.learnerStatus}
-                </DetailField>
-                <DetailField label="Outcome">
-                  {visit.outcome ?? "Not Set"}
-                </DetailField>
-              </VisitColumn>
-
-              <VisitColumn title="Set Next Planned Visit">
-                <DetailField label="Visit Type">
-                  {visit.next.visitType}
-                </DetailField>
-                <DetailField label="Type">
-                  <VisitTypeBox isFaceToFace={visit.next.isFaceToFace} />
-                </DetailField>
-                <DetailField label="Location">
-                  {visit.next.location}
-                </DetailField>
-                <div className="grid grid-cols-2 gap-4">
-                  <DetailField label="Start Date">
-                    {formatShortDate(visit.next.startDate)}
-                  </DetailField>
-                  <DetailField label="End Date">
-                    {formatShortDate(visit.next.endDate)}
-                  </DetailField>
-                  <DetailField label="Start Time:">
-                    {visit.next.startTime}
-                  </DetailField>
-                  <DetailField label="End Time">
-                    {visit.next.endTime}
-                  </DetailField>
-                </div>
-              </VisitColumn>
-            </div>
+            <PlanVisitSummary visit={visit} />
           </Panel>
 
           <Panel title="Plan Of Activity/Action" action={signedNote}>
@@ -307,33 +263,6 @@ export function AssignPlan({
         {message}
       </p>
     </form>
-  );
-}
-
-function VisitColumn({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section>
-      <h2 className="text-sm font-medium text-neutral-900">{title}</h2>
-      <dl className="mt-3 space-y-4">{children}</dl>
-    </section>
-  );
-}
-
-/** Read-only "Face-to-face visit" tick box. */
-function VisitTypeBox({ isFaceToFace }: { isFaceToFace: boolean }) {
-  return (
-    <CheckboxGroup
-      legend="Visit type"
-      hideLegend
-      options={[FACE_TO_FACE]}
-      selected={isFaceToFace ? [FACE_TO_FACE] : []}
-    />
   );
 }
 

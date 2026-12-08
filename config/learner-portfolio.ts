@@ -68,15 +68,71 @@ export function getScorecardPath(learnerId: string, scorecardId = ""): string {
   );
 }
 
+/** Address of the learner's progress page, or of one unit's details. */
+export function getProgressDetailPath(learnerId: string, unitId = ""): string {
+  const page = "progress-detail";
+  return getLearnerPath(
+    learnerId,
+    unitId ? `${page}/${encodeURIComponent(unitId)}` : page,
+  );
+}
+
+/** Address of a learner's learning activities, or of one activity. */
+export function getLearningActivityPath(
+  learnerId: string,
+  activityRef = "",
+): string {
+  const page = "learning-activities";
+  return getLearnerPath(
+    learnerId,
+    activityRef
+      ? `${page}/${encodeURIComponent(activityRef.toLowerCase())}`
+      : page,
+  );
+}
+
+/** Address of one Plan Of Activity/action of a learner. */
+export function getPlanPath(learnerId: string, planId: string): string {
+  return getLearnerPath(
+    learnerId,
+    `plan-of-activity/${encodeURIComponent(planId)}`,
+  );
+}
+
+/**
+ * Lists that open as a pop-up on the portfolio instead of on a page of their
+ * own. A pop-up is open while the address ends with "?panel=" and its value,
+ * so other pages can link straight to it and Back closes it.
+ */
+export const PORTFOLIO_PANEL_PARAM = "panel";
+
+export const PORTFOLIO_PANELS = {
+  plans: "plans",
+  unitSummaries: "unit-summaries",
+  learningActivities: "learning-activities",
+  progressReviews: "progress-reviews",
+  cancellations: "cancellations",
+  witnesses: "witnesses",
+} as const;
+
+export type PortfolioPanel = keyof typeof PORTFOLIO_PANELS;
+
+/** The end of an address that opens a pop-up on whichever portfolio tab is showing. */
+export function getPanelQuery(panel: PortfolioPanel): string {
+  return `?${PORTFOLIO_PANEL_PARAM}=${PORTFOLIO_PANELS[panel]}`;
+}
+
+/** Address of the portfolio with one of its pop-ups open. */
+export function getPanelPath(learnerId: string, panel: PortfolioPanel): string {
+  return `${getLearnerPath(learnerId)}${getPanelQuery(panel)}`;
+}
+
 export interface PortfolioLink {
   label: string;
   href: string;
 }
 
-/**
- * Tabs across the top of the portfolio. "Activity" is the portfolio page itself.
- * TODO: "Forms" is not designed yet, so its page does not exist.
- */
+/** Tabs across the top of the portfolio. "Activity" is the portfolio page itself. */
 export function getPortfolioTabs(learnerId: string): PortfolioLink[] {
   return [
     { label: "Activity", href: getLearnerPath(learnerId) },
@@ -86,8 +142,8 @@ export function getPortfolioTabs(learnerId: string): PortfolioLink[] {
   ];
 }
 
-/** The portfolio tabs that have a page. Each has its own row of shortcut buttons. */
-export type PortfolioTab = "Activity" | "Manage" | "Progress";
+/** The portfolio tabs. Each has its own row of shortcut buttons. */
+export type PortfolioTab = "Activity" | "Manage" | "Progress" | "Forms";
 
 export type ShortcutIcon =
   | "activity"
@@ -103,7 +159,8 @@ export type ShortcutIcon =
   | "gap"
   | "journey"
   | "scorecard"
-  | "progress";
+  | "progress"
+  | "form";
 
 export interface PortfolioShortcut extends PortfolioLink {
   icon: ShortcutIcon;
@@ -134,18 +191,26 @@ export function getShortcuts(
       shortcut("Portfolio Showcase", "showcase", "showcase"),
     ];
   }
+  if (tab === "Forms") {
+    return [
+      shortcut("5.Learning Support Form*", "form", "learning-support-form"),
+    ];
+  }
   if (tab === "Progress") {
     return [
       shortcut("Gap Analysis", "gap", "gap-analysis"),
       shortcut("Learning Journey", "journey", "learning-journey"),
       shortcut("Scorecard", "scorecard", "scorecards"),
-      // TODO: this page is not designed yet.
       shortcut(`Progress (${progressPercent}%)`, "progress", "progress-detail"),
     ];
   }
   return [
     shortcut("Activity", "activity", "activity"),
-    shortcut("Learning Activity Evidence", "evidence", "learning-activities"),
+    shortcut(
+      "Learning Activity Evidence",
+      "evidence",
+      "learning-activity-evidence",
+    ),
     shortcut("Timesheet", "timesheet", "timesheet"),
     shortcut("Visit", "visit", "visits"),
     shortcut("Message", "message", "messages"),
@@ -153,29 +218,30 @@ export function getShortcuts(
   ];
 }
 
-/** Links listed under "Information & Options", with their counts. */
+/**
+ * Links listed under "Information & Options", with their counts.
+ * The learner's profile is the first row of that list, but it opens a pop-up
+ * instead of a page, so it is not one of these links.
+ */
 export function getInformationLinks(
   portfolio: LearnerPortfolio,
 ): PortfolioLink[] {
-  const { learnerId, learnerName, counts } = portfolio;
-  const link = (label: string, page: string): PortfolioLink => ({
+  const { counts } = portfolio;
+  // Every row opens a pop-up on whichever tab of the portfolio is showing.
+  const popUp = (label: string, panel: PortfolioPanel): PortfolioLink => ({
     label,
-    href: getLearnerPath(learnerId, page),
+    href: getPanelQuery(panel),
   });
 
   return [
-    link(`${learnerName}'s Profile`, "profile"),
-    link(
-      `Plan Of Activity/action (${counts.plansOfActivity})`,
-      "plan-of-activity",
-    ),
-    link(`Unit Summaries (${counts.unitSummaries})`, "unit-summaries"),
-    link(
+    popUp(`Plan Of Activity/action (${counts.plansOfActivity})`, "plans"),
+    popUp(`Unit Summaries (${counts.unitSummaries})`, "unitSummaries"),
+    popUp(
       `Learning Activities (${counts.learningActivities})`,
-      "learning-activities",
+      "learningActivities",
     ),
-    link(`Progress Reviews (${counts.progressReviews})`, "progress-reviews"),
-    link(`Cancellations (${counts.cancellations})`, "cancellations"),
-    link(`Expert Witnesses & Witnesses (${counts.witnesses})`, "witnesses"),
+    popUp(`Progress Reviews (${counts.progressReviews})`, "progressReviews"),
+    popUp(`Cancellations (${counts.cancellations})`, "cancellations"),
+    popUp(`Expert Witnesses & Witnesses (${counts.witnesses})`, "witnesses"),
   ];
 }

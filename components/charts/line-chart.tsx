@@ -155,7 +155,7 @@ export function LineChart({
           className="block max-w-full touch-pan-y rounded-md outline-none focus-visible:ring-2 focus-visible:ring-neutral-400"
         >
           <title id={titleId}>
-            {title}. Use the left and right arrow keys to read the values.
+            {`${title}. Use the left and right arrow keys to read the values.`}
           </title>
 
           {yTicks.map((tick) => (

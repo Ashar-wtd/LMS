@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowDown, ArrowUp, Calendar, UserRound } from "lucide-react";
 import { ProgressMeter } from "@/components/ui/progress-meter";
 import { Pill } from "@/components/ui/pill";
-import { getLearnerPath } from "@/config/learner-portfolio";
+import { getLearnerPath, getPanelPath } from "@/config/learner-portfolio";
 import { cn } from "@/lib/cn";
 import { formatShortDate } from "@/lib/format";
 import type {
@@ -30,11 +30,14 @@ const COLUMNS: Column[] = [
   { label: "Portfolio Options" },
 ];
 
-// TODO: these portfolio pages are not designed yet, so the links 404 for now.
-const PORTFOLIO_LINKS = [
-  { label: "Learning Activities", path: "learning-activities" },
-  { label: "Activity/action", path: "plan-of-activity" },
-  { label: "Gap Analysis", path: "gap-analysis" },
+/** Shortcuts into a learner's portfolio. */
+const getPortfolioLinks = (learnerId: string) => [
+  {
+    label: "Learning Activities",
+    href: getLearnerPath(learnerId, "learning-activities"),
+  },
+  { label: "Activity/action", href: getPanelPath(learnerId, "plans") },
+  { label: "Gap Analysis", href: getLearnerPath(learnerId, "gap-analysis") },
 ];
 
 interface LearnerTableProps {
@@ -208,10 +211,10 @@ function LearnerRow({ learner }: { learner: LearnerProgress }) {
 
       <td className="px-3 py-4">
         <ul className="inline-flex flex-col items-center gap-1.5">
-          {PORTFOLIO_LINKS.map((link) => (
-            <li key={link.path}>
+          {getPortfolioLinks(learner.id).map((link) => (
+            <li key={link.label}>
               <Link
-                href={getLearnerPath(learner.id, link.path)}
+                href={link.href}
                 className="inline-block whitespace-nowrap rounded-full bg-neutral-900 px-2.5 py-0.5 text-[11px] font-medium text-white hover:bg-neutral-700"
               >
                 {link.label}

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { ChartColumn, ChartLine, Lightbulb } from "lucide-react";
 import { ChartLegend } from "@/components/charts/chart-legend";
 import { ProgressGauge } from "@/components/charts/progress-gauge";
@@ -7,6 +8,7 @@ import { TaskDueCard } from "@/components/trainer/dashboard/task-due-card";
 import { LearnerActivityForm } from "@/components/trainer/learner-activity-form";
 import { InformationOptions } from "@/components/trainer/portfolio/information-options";
 import { LearningAimsTable } from "@/components/trainer/portfolio/learning-aims-table";
+import { PortfolioPopUps } from "@/components/trainer/portfolio/portfolio-pop-ups";
 import { PortfolioNav } from "@/components/trainer/portfolio/portfolio-nav";
 import {
   SummaryCard,
@@ -18,6 +20,7 @@ import { CHART_COLORS } from "@/config/chart-colors";
 import {
   getInformationLinks,
   getLearnerPath,
+  getPanelQuery,
   type PortfolioTab,
 } from "@/config/learner-portfolio";
 import { formatShortDate } from "@/lib/format";
@@ -32,7 +35,7 @@ interface LearnerPortfolioViewProps {
   activeTab?: PortfolioTab;
 }
 
-/** A learner's portfolio, as shown under the "Activity", "Manage" and "Progress" tabs. */
+/** A learner's portfolio, as shown under each of its four tabs. */
 export function LearnerPortfolioView({
   portfolio,
   activeTab = "Activity",
@@ -92,7 +95,7 @@ export function LearnerPortfolioView({
           icon={Lightbulb}
           title="Plan Of Activity/action"
           description="View pending and completed Plan Of Activity/action"
-          href={getLearnerPath(learnerId, "plan-of-activity")}
+          href={getPanelQuery("plans")}
         >
           <SummaryFigure label="Pending:">
             {twoDigits(planOfActivity.pending)}
@@ -144,8 +147,17 @@ export function LearnerPortfolioView({
         <div className="xl:col-span-2">
           <LearningAimsTable aims={portfolio.learningAims} />
         </div>
-        <InformationOptions links={getInformationLinks(portfolio)} />
+        <InformationOptions
+          learnerName={portfolio.learnerName}
+          profile={portfolio.profile}
+          links={getInformationLinks(portfolio)}
+        />
       </div>
+
+      {/* Lists that open as pop-ups. They read the address to know when to open. */}
+      <Suspense fallback={null}>
+        <PortfolioPopUps learnerId={learnerId} />
+      </Suspense>
     </div>
   );
 }

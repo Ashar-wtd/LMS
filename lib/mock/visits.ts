@@ -1,8 +1,10 @@
 import { LEARNING_METHODS } from "@/config/learning-methods";
 import type { NamedOption } from "@/types/templates";
 import type {
+  LearnerPlan,
   NewPlanDefaults,
   PlanFormOptions,
+  PlanSummary,
   ScheduledVisit,
   VisitFilters,
 } from "@/types/visits";
@@ -125,4 +127,120 @@ export async function getCompletedCriteriaIds(
   learnerId: string,
 ): Promise<string[]> {
   return COMPLETED_CRITERIA[learnerId] ?? [];
+}
+
+const SAMPLE_PLAN_TITLE = "Plan Of Activity/action - Mon 10/02/2025";
+
+/**
+ * The learner's plans, newest first. Sample copied from the design.
+ * TODO: replace with a call to the plan API for `learnerId`.
+ */
+export async function getLearnerPlans(
+  learnerId: string,
+): Promise<PlanSummary[]> {
+  // The sample is the same for every learner, so `learnerId` is not used yet.
+  void learnerId;
+
+  return [
+    {
+      id: "1",
+      title: SAMPLE_PLAN_TITLE,
+      relatedTasks: [{ activityRef: "FSE1", startBy: "Trainer" }],
+      date: "2025-01-03",
+      nextVisitDate: "2025-02-03",
+      futurePlannedTaskCount: 0,
+      lockedBy: "Internal Quality Assurer",
+    },
+  ];
+}
+
+/**
+ * One saved plan of a learner. Every plan id returns the same sample.
+ * TODO: replace with a call to the plan API, returning `null` for an unknown id.
+ */
+export async function getLearnerPlan(
+  learnerId: string,
+  planId: string,
+): Promise<LearnerPlan | null> {
+  return {
+    id: planId,
+    visit: {
+      title: SAMPLE_PLAN_TITLE,
+      date: "2025-01-03",
+      isFaceToFace: true,
+      learnerStatus: "01. Active on Target",
+      outcome: null,
+      next: {
+        visitType: "New visit",
+        isFaceToFace: true,
+        location: "Google Meet",
+        startDate: "2025-01-03",
+        endDate: "2025-01-03",
+        startTime: "12:30",
+        endTime: "13:30",
+      },
+    },
+    tasks: [
+      {
+        id: "1",
+        activityRef: "FSE1",
+        instructions: ["To take your English Reading Test L2"],
+        unit: { id: "skills", label: "[01 - 1 outcome, 1 criteria]" },
+        method: "FS Exam (FSE1)",
+        startBy: "Trainer",
+        mapEvidence: "Holistically",
+        resources: [
+          {
+            name: "OneFile documentation.pdf",
+            url: "https://example.com/files/onefile-documentation.pdf",
+          },
+        ],
+        startDate: "2025-01-03",
+        dueDate: "2025-01-03",
+      },
+    ],
+    attachments: [],
+    comments: [
+      {
+        id: "1",
+        fromName: "Tahmidul Hassan",
+        fromRole: "Trainer",
+        toName: "John doe",
+        toRole: "Learner",
+        sentAt: "2025-02-10T19:49",
+        isRead: false,
+        text: "Good job",
+      },
+    ],
+    issues: "no issue",
+    signatories: [
+      {
+        id: `learner-${learnerId}`,
+        signerName: "John Doe",
+        signerRole: "Learner",
+        date: "2025-03-03",
+        isSigned: true,
+        canSign: false,
+      },
+      {
+        id: "trainer",
+        signerRole: "Trainer",
+        date: "2025-03-04",
+        isSigned: true,
+        canSign: false,
+      },
+      {
+        id: "iqa",
+        signerRole: "Internal Quality Assurer",
+        isSigned: false,
+        canSign: false,
+      },
+      {
+        id: "eqa",
+        signerRole: "External Quality Assurer",
+        isSigned: false,
+        canSign: false,
+      },
+    ],
+  };
 }

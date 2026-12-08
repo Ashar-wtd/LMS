@@ -40,17 +40,23 @@ function getSignatories(
   ];
 }
 
-/** A learner's witnesses. Every learner id returns the same five sample rows. */
+/**
+ * A learner's witnesses. Every learner id returns the same five sample rows.
+ * The first one is finished, so nobody has to act on it.
+ */
 export async function getWitnesses(
   learnerId: string,
 ): Promise<WitnessSummary[]> {
+  // The sample is the same for every learner, so `learnerId` is not used yet.
+  void learnerId;
+
   return ["1", "2", "3", "4", "5"].map((id) => ({
     id,
     name: "Rakker Joe",
     company: "Prime Collage",
     relationshipToLearner: "Trainer",
     type: "expert-witness",
-    actionRequiredBy: learnerId ? "Trainer" : "",
+    actionRequiredBy: id === "1" ? null : "Trainer",
   }));
 }
 

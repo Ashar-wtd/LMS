@@ -2,9 +2,12 @@ import type {
   GapNode,
   LearningGrowth,
   LearningJourney,
+  ProgressOverview,
   Scorecard,
   ScorecardCriterion,
   ScorecardSummary,
+  UnitProgressCard,
+  UnitProgressDetail,
 } from "@/types/progress";
 
 /**
@@ -219,5 +222,139 @@ export async function getScorecard(
       { id: "knowledge", name: "Knowledge", groups: [] },
       { id: "behaviours", name: "Behaviours", groups: [] },
     ],
+  };
+}
+
+const GATEWAY_OUTCOMES = [
+  {
+    title: "Mock Knowledge Test",
+    criterion: "1.1 The learner has passed their mock knowledge test",
+  },
+  {
+    title: "Portfolio Based Mock Interview",
+    criterion:
+      "2.1 The learner has completed their portfolio and passed their mock interview",
+  },
+  {
+    title: "Project/Improvement Presentation",
+    criterion:
+      "3.1 The learner has completed their project and passed their mock presentation",
+  },
+  {
+    title: "EPA Confirmation",
+    criterion:
+      "4.1 Employer, learner and training provider all agree the learner is prepared for their end point assessment",
+  },
+];
+
+/** The learning aims that have each unit number. Ids are "<aim>-<unit number>". */
+const AIMS_BY_UNIT: Record<number, [aimId: string, aimName: string][]> = {
+  1: [
+    ["gateway", "Business Administrator Gateway to End Point"],
+    ["epa", "~ Business Administrator End Point Assessment"],
+    ["standard", "Business Administrator Apprenticeship Standard"],
+    [
+      "fs-english",
+      "NCFE Level 2 Functional Skills Qualification in English (September 2019)",
+    ],
+    [
+      "fs-maths",
+      "NCFE Level 2 Functional Skills Qualification in Math (September 2019)",
+    ],
+  ],
+  2: [["standard", "Business Administrator Apprenticeship Standard"]],
+  3: [["standard", "Business Administrator Apprenticeship Standard"]],
+};
+
+function toCard(
+  [aimId, aimName]: [string, string],
+  unitNumber: number,
+): UnitProgressCard {
+  return {
+    unitId: `${aimId}-${unitNumber}`,
+    aimName,
+    actualPercent: 0,
+    actualWithPendingPercent: 12,
+    unitProgressPercent: 51,
+    unitProgressWithPendingPercent: 58,
+    outcomes: GATEWAY_OUTCOMES.map(({ title }) => ({
+      title,
+      progressPercent: 0,
+    })),
+  };
+}
+
+/** The Progress page. Every learner id returns the same sample. */
+export async function getProgressOverview(
+  learnerId: string,
+): Promise<ProgressOverview> {
+  return {
+    units: learnerId
+      ? Object.entries(AIMS_BY_UNIT).map(([number, aims]) => ({
+          number: Number(number),
+          cards: aims.map((aim) => toCard(aim, Number(number))),
+        }))
+      : [],
+  };
+}
+
+/**
+ * One unit in full. The id says which aim and unit number it is. The outcomes
+ * and comments are the same sample for every unit.
+ * Returns `null` when the id is not one of the units on the Progress page.
+ */
+export async function getProgressUnit(
+  learnerId: string,
+  unitId: string,
+): Promise<UnitProgressDetail | null> {
+  const separator = unitId.lastIndexOf("-");
+  const aimId = unitId.slice(0, separator);
+  const number = Number(unitId.slice(separator + 1));
+  const aim = AIMS_BY_UNIT[number]?.find(([id]) => id === aimId);
+  if (!aim) return null;
+
+  return {
+    id: unitId,
+    number,
+    code: `Unit ${String(number).padStart(2, "0")}`,
+    title: "Gateway to End Point Assessment",
+    learnerName: "John Doe",
+    aimName: aim[1],
+    awardingBodyRegistration: "Pending",
+    hasQualityAssurer: false,
+    aimUnits: Object.entries(AIMS_BY_UNIT)
+      .filter(([, aims]) => aims.some(([id]) => id === aimId))
+      .map(([unitNumber]) => ({
+        id: `${aimId}-${unitNumber}`,
+        number: Number(unitNumber),
+      })),
+    outcomes: GATEWAY_OUTCOMES.map(({ title, criterion }, index) => ({
+      id: `outcome-${index + 1}`,
+      number: index + 1,
+      title,
+      progressPercent: 0,
+      criteria: [
+        {
+          id: `${learnerId}-${unitId}-${index + 1}.1`,
+          label: criterion,
+          kind: "criteria",
+          evidenceCodes: [],
+          progress: "not-required",
+        },
+      ],
+    })),
+    relatedActivities: [],
+    attachments: [],
+    comments: [
+      {
+        id: "1",
+        from: "Tahmidul Hassan (Trainer)",
+        to: "John Doe (Learner)",
+        sentAt: "2025-02-10T19:49",
+        isRead: false,
+        text: "Good job",
+      },
+    ],
+    senderName: "Joe Arther (Trainer)",
   };
 }

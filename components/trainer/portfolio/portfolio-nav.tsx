@@ -6,6 +6,7 @@ import {
   ChartPie,
   ChevronRight,
   ClipboardCheck,
+  FileText,
   Download,
   Files,
   Globe,
@@ -40,6 +41,7 @@ const SHORTCUT_ICONS: Record<ShortcutIcon, LucideIcon> = {
   journey: ChartLine,
   scorecard: ClipboardCheck,
   progress: ChartPie,
+  form: FileText,
 };
 
 interface PortfolioNavProps {

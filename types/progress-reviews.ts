@@ -1,5 +1,6 @@
 import type { VisitType } from "@/types/reports";
-import type { PlanSignatory } from "@/types/visits";
+import type { TemplateResource } from "@/types/templates";
+import type { PlanComment, PlanSignatory } from "@/types/visits";
 
 /** Types for a learner's progress reviews. Dates are "YYYY-MM-DD". */
 
@@ -61,9 +62,26 @@ export interface UnitProgression {
   changePercent: number | null;
 }
 
-/** Everything shown on the "Start Progress Review" page. */
+/**
+ * One row of the "Progress Reviews" and "Cancellations" pop-ups on the
+ * portfolio: a review that was signed, or one that was cancelled.
+ */
+export interface ReviewRecord {
+  id: string;
+  /** Short labels of the units the review covered, e.g. "[Unit 01]". */
+  unitsCovered: string[];
+  date: string;
+  reviewType: string;
+  reviewedBy: string;
+  /** `null` when the learner has not signed. */
+  learnerSignedDate: string | null;
+}
+
+/** Everything shown when a progress review is started, or looked at once signed. */
 export interface ProgressReviewDetail {
   id: string;
+  /** A signed review is read-only, apart from sending comments. */
+  isSigned: boolean;
   reviewType: string;
   actualDate: string;
   /** ISO date and time, "YYYY-MM-DDTHH:mm". */
@@ -75,8 +93,13 @@ export interface ProgressReviewDetail {
   units: UnitProgression[];
   overallProgressPercent: number;
   overallChangePercent: number | null;
-  /** Names of what was finished since the last review. */
+  /** References of the learning activities finished since the last review, e.g. "AS1". */
   completedActivities: string[];
   signedOffUnits: string[];
+  attachments: TemplateResource[];
+  comments: PlanComment[];
   signatories: PlanSignatory[];
+  /** Who comments are sent from and to. */
+  trainerName: string;
+  learnerName: string;
 }

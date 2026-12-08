@@ -1,13 +1,20 @@
+import Link from "next/link";
 import type { Criterion } from "@/types/templates";
 
 interface CriteriaSummaryProps {
   criteria: Criterion[];
   /** Unit and outcome labels shown at the top right. */
   tags?: string[];
+  /** Page that explains the criteria. When given, each criterion links to it. */
+  href?: string;
 }
 
 /** "Assessment Criteria" list, with the unit and outcome tags beside the heading. */
-export function CriteriaSummary({ criteria, tags = [] }: CriteriaSummaryProps) {
+export function CriteriaSummary({
+  criteria,
+  tags = [],
+  href,
+}: CriteriaSummaryProps) {
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -38,7 +45,13 @@ export function CriteriaSummary({ criteria, tags = [] }: CriteriaSummaryProps) {
         <ul className="mt-2 space-y-1.5 text-xs text-neutral-900">
           {criteria.map((criterion) => (
             <li key={criterion.id}>
-              [{criterion.code}] {criterion.text}
+              {href ? (
+                <Link href={href} className="text-blue-600 hover:underline">
+                  [{criterion.code}] {criterion.text}
+                </Link>
+              ) : (
+                `[${criterion.code}] ${criterion.text}`
+              )}
             </li>
           ))}
         </ul>

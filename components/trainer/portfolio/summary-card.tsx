@@ -6,7 +6,7 @@ interface SummaryCardProps {
   icon: LucideIcon;
   title: string;
   description: string;
-  /** Page the card opens. */
+  /** Page the card opens, or "?…" for a pop-up on the same page. */
   href: string;
   /** The figures shown under the description. */
   children: ReactNode;
@@ -28,7 +28,11 @@ export function SummaryCard({
         </span>
         <div>
           <h2 className="text-sm font-semibold text-neutral-900">
-            <Link href={href} className="hover:underline">
+            <Link
+              href={href}
+              scroll={!href.startsWith("?")}
+              className="hover:underline"
+            >
               {title}
             </Link>
           </h2>

@@ -30,6 +30,8 @@ async function Content({ params }: PageProps) {
   return (
     <ScorecardEditor
       scorecard={scorecard}
+      // "new" is the address the "Create New Scorecard" button opens.
+      startCollapsed={scorecardId === "new"}
       listHref={getScorecardPath(learnerId)}
     />
   );

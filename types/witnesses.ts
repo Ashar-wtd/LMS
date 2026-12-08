@@ -11,8 +11,8 @@ export interface WitnessSummary {
   company: string;
   relationshipToLearner: string;
   type: WitnessType;
-  /** Role of whoever has to act next, e.g. "Trainer". */
-  actionRequiredBy: string;
+  /** Role of whoever has to act next, e.g. "Trainer". `null` when nobody has to. */
+  actionRequiredBy: string | null;
 }
 
 /** Everything typed into the witness form. `type` is "" until one is chosen. */

@@ -1,16 +1,20 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { ReviewDetails } from "@/components/trainer/progress-reviews/review-details";
 import { ReviewForm } from "@/components/trainer/progress-reviews/review-form";
 import { BackLink } from "@/components/ui/back-link";
-import { getProgressReviewPath } from "@/config/learner-portfolio";
+import {
+  getPanelPath,
+  getProgressReviewPath,
+} from "@/config/learner-portfolio";
 import {
   getProgressReview,
   getProgressReviewOptions,
 } from "@/lib/mock/progress-reviews";
 
 export const metadata: Metadata = {
-  title: "Start Progress Review",
+  title: "Progress Review",
 };
 
 interface PageProps {
@@ -37,20 +41,42 @@ async function Review({ params }: PageProps) {
   ]);
   if (!review) notFound();
 
+  // A signed review is opened from the pop-up on the portfolio, so that is where it goes back to.
+  const backHref = review.isSigned
+    ? getPanelPath(learnerId, "progressReviews")
+    : listHref;
+
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-3">
-        <BackLink href={listHref} label="Back to progress reviews" />
+        <BackLink
+          href={backHref}
+          label={
+            review.isSigned
+              ? "Back to the learner's portfolio"
+              : "Back to progress reviews"
+          }
+        />
         <h1 className="text-xl font-bold text-neutral-900">
-          Start Progress Review
+          {review.isSigned
+            ? "Progress Review Details"
+            : "Start Progress Review"}
         </h1>
       </div>
 
-      <ReviewForm
-        review={review}
-        learnerStatuses={options.learnerStatuses}
-        cancelHref={listHref}
-      />
+      {review.isSigned ? (
+        <ReviewDetails
+          learnerId={learnerId}
+          review={review}
+          cancelHref={backHref}
+        />
+      ) : (
+        <ReviewForm
+          review={review}
+          learnerStatuses={options.learnerStatuses}
+          cancelHref={listHref}
+        />
+      )}
     </div>
   );
 }

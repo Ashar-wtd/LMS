@@ -48,13 +48,20 @@ export async function getLearnerPortfolio(
     phoneNumber: null,
     email: null,
     learningAims: SAMPLE_AIMS,
+    profile: {
+      placeOfStudyOrWork: null,
+      studyOrWorkAddress: null,
+      contactTelephone: null,
+      contactEmail: "johndoe123@gmail.com",
+      documents: [],
+    },
     counts: {
       plansOfActivity: 1,
-      unitSummaries: 7,
+      unitSummaries: 6,
       learningActivities: 2,
-      progressReviews: 0,
-      cancellations: 0,
-      witnesses: 0,
+      progressReviews: 1,
+      cancellations: 1,
+      witnesses: 5,
     },
   };
 }

@@ -50,3 +50,6 @@ export const WITNESS_CRITERIA: WitnessCriterion[] = [
     rule: "always",
   },
 ];
+
+/** Shown under "Action Required By" when nobody has anything left to do. */
+export const NO_ACTION_LABEL = "No action required";

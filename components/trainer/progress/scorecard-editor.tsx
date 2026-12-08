@@ -28,6 +28,8 @@ function getScores(scorecard: Scorecard): Record<string, number> {
 
 interface ScorecardEditorProps {
   scorecard: Scorecard;
+  /** Start with every section closed, as a scorecard that was just created does. */
+  startCollapsed?: boolean;
   /** Where the back arrow and "Cancel" go: the learner's scorecards. */
   listHref: string;
 }
@@ -38,11 +40,17 @@ interface ScorecardEditorProps {
  * TODO: nothing here is sent to a server yet. `handleSave` and `handleSubmit`
  * are where the scores should go to the API.
  */
-export function ScorecardEditor({ scorecard, listHref }: ScorecardEditorProps) {
+export function ScorecardEditor({
+  scorecard,
+  startCollapsed = false,
+  listHref,
+}: ScorecardEditorProps) {
   const isReadOnly = scorecard.status === "completed";
   const [initialScores] = useState(() => getScores(scorecard));
   const [scores, setScores] = useState(initialScores);
-  const [expandedIds, setExpandedIds] = useState([scorecard.sections[0]?.id]);
+  const [expandedIds, setExpandedIds] = useState(() =>
+    startCollapsed ? [] : scorecard.sections.slice(0, 1).map(({ id }) => id),
+  );
   const [message, setMessage] = useState("");
 
   const changedCount = Object.keys(scores).filter(

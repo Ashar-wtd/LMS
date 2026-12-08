@@ -9,10 +9,16 @@ import { ATTACHMENT_TYPES, getAttachmentError } from "@/lib/attachments";
 interface PlanAttachmentsProps {
   files: File[];
   onChange: (files: File[]) => void;
+  /** Shown while nothing has been picked. Pass "" to show nothing. */
+  emptyText?: string;
 }
 
 /** "Attachments" section of a plan: the files picked so far and a button to add more. */
-export function PlanAttachments({ files, onChange }: PlanAttachmentsProps) {
+export function PlanAttachments({
+  files,
+  onChange,
+  emptyText = "Nothing is attached",
+}: PlanAttachmentsProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -29,10 +35,9 @@ export function PlanAttachments({ files, onChange }: PlanAttachmentsProps) {
 
   return (
     <div className="space-y-3">
-      {files.length === 0 ? (
-        <p className="text-sm text-neutral-900">Nothing is attached</p>
-      ) : (
-        <FileList files={files} onChange={onChange} />
+      {files.length > 0 && <FileList files={files} onChange={onChange} />}
+      {files.length === 0 && emptyText && (
+        <p className="text-sm text-neutral-900">{emptyText}</p>
       )}
 
       <input

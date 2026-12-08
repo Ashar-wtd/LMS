@@ -1,27 +1,46 @@
 import Link from "next/link";
 import { ChevronRight, CircleArrowRight } from "lucide-react";
+import { LearnerProfileRow } from "@/components/trainer/portfolio/learner-profile-row";
 import type { PortfolioLink } from "@/config/learner-portfolio";
+import type { LearnerProfile } from "@/types/learner-portfolio";
+
+const rowClass =
+  "flex items-center gap-2.5 rounded-md px-3 py-3 text-xs text-neutral-900 hover:bg-neutral-50";
+const itemClass = "border-b border-neutral-200 last:border-b-0";
 
 interface InformationOptionsProps {
+  learnerName: string;
+  /** Shown by the first row, which opens the profile pop-up. */
+  profile: LearnerProfile;
   links: PortfolioLink[];
 }
 
-/** "Information & Options" panel: links to the other parts of the portfolio. */
-export function InformationOptions({ links }: InformationOptionsProps) {
+/** "Information & Options" panel: the learner's profile, and links to the other parts of the portfolio. */
+export function InformationOptions({
+  learnerName,
+  profile,
+  links,
+}: InformationOptionsProps) {
   return (
     <section className="rounded-lg border border-neutral-200 bg-white">
       <h2 className="rounded-t-lg bg-neutral-100 px-4 py-3 text-sm font-semibold text-neutral-900">
         Information & Options
       </h2>
       <ul className="px-1 py-1">
+        <li className={itemClass}>
+          <LearnerProfileRow
+            learnerName={learnerName}
+            profile={profile}
+            className={rowClass}
+          />
+        </li>
         {links.map((link) => (
-          <li
-            key={link.href}
-            className="border-b border-neutral-200 last:border-b-0"
-          >
+          <li key={link.href} className={itemClass}>
             <Link
               href={link.href}
-              className="flex items-center gap-2.5 rounded-md px-3 py-3 text-xs text-neutral-900 hover:bg-neutral-50"
+              // A link that only opens a pop-up leaves the page where it is.
+              scroll={!link.href.startsWith("?")}
+              className={rowClass}
             >
               <CircleArrowRight
                 className="size-4 shrink-0"

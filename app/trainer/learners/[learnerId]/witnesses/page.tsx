@@ -7,7 +7,7 @@ import { BackLink } from "@/components/ui/back-link";
 import { smallButtonClass } from "@/components/ui/button-styles";
 import { Panel } from "@/components/ui/panel";
 import { getLearnerPath, getWitnessPath } from "@/config/learner-portfolio";
-import { WITNESS_TYPE_LABELS } from "@/config/witnesses";
+import { NO_ACTION_LABEL, WITNESS_TYPE_LABELS } from "@/config/witnesses";
 import { getWitnesses } from "@/lib/mock/witnesses";
 
 export const metadata: Metadata = {
@@ -70,6 +70,7 @@ async function Witnesses({ params }: PageProps) {
           headers={HEADERS}
           rows={witnesses.map((witness) => {
             const type = WITNESS_TYPE_LABELS[witness.type];
+            const action = witness.actionRequiredBy ?? NO_ACTION_LABEL;
 
             return {
               key: witness.id,
@@ -91,10 +92,7 @@ async function Witnesses({ params }: PageProps) {
                   content: witness.relationshipToLearner,
                 },
                 { text: type, content: type },
-                {
-                  text: witness.actionRequiredBy,
-                  content: witness.actionRequiredBy,
-                },
+                { text: action, content: action },
               ],
             };
           })}

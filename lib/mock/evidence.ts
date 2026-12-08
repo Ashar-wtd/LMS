@@ -1,4 +1,4 @@
-import { getLearnerPath } from "@/config/learner-portfolio";
+import { getLearningActivityPath } from "@/config/learner-portfolio";
 import type { EvidenceFolder, EvidenceItem } from "@/types/evidence";
 
 interface LearnerEvidence {
@@ -15,10 +15,7 @@ export async function getLearnerEvidence(
 ): Promise<LearnerEvidence> {
   const usage = (code: string) => ({
     code,
-    href: getLearnerPath(
-      learnerId,
-      `learning-activities/${code.toLowerCase()}`,
-    ),
+    href: getLearningActivityPath(learnerId, code),
   });
 
   const sample = {

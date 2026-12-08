@@ -51,9 +51,6 @@ export function ScorecardsBoard({
   const listed = scorecards.filter(
     (scorecard) => !dateFrom || scorecard.submittedOn >= dateFrom,
   );
-  // A new scorecard copies the last one, so the draft has to be finished first.
-  const hasDraft = scorecards.some(({ status }) => status === "draft");
-
   const firstMonth = duration
     ? Math.max(growth.months.length - Number(duration), 0)
     : 0;
@@ -84,25 +81,13 @@ export function ScorecardsBoard({
       <Panel
         title="Scorecards"
         action={
-          hasDraft ? (
-            <button
-              type="button"
-              disabled
-              title="Finish the draft scorecard before starting a new one"
-              className={smallButtonClass}
-            >
-              Create New Scorecard
-              <Plus className="size-3.5" aria-hidden="true" />
-            </button>
-          ) : (
-            <Link
-              href={getScorecardPath(learnerId, "new")}
-              className={smallButtonClass}
-            >
-              Create New Scorecard
-              <Plus className="size-3.5" aria-hidden="true" />
-            </Link>
-          )
+          <Link
+            href={getScorecardPath(learnerId, "new")}
+            className={smallButtonClass}
+          >
+            Create New Scorecard
+            <Plus className="size-3.5" aria-hidden="true" />
+          </Link>
         }
       >
         <form
