@@ -40,12 +40,19 @@ export interface NavLink {
   parent?: string;
   /** For a sub-page: show the signed-in user's name as that breadcrumb. */
   parentIsUser?: boolean;
+  /**
+   * For a sub-page: only the pages beneath `href` count, not `href` itself.
+   * Use it when `href` is the nav item's own page.
+   */
+  childrenOnly?: boolean;
 }
 
-export interface UserMenuItem {
-  label: string;
-  href: string;
-}
+/**
+ * A line of the user menu: a link to a page, or the line that opens the
+ * "Set a Status" pop-up.
+ */
+export type UserMenuItem =
+  { label: string; href: string } | { label: string; opens: "status" };
 
 export interface PortalUser {
   name: string;

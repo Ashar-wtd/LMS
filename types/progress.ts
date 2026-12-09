@@ -148,6 +148,8 @@ export interface UnitProgressDetail {
   learnerName: string;
   aimName: string;
   awardingBodyRegistration: string;
+  /** True once the unit has been signed off. */
+  isSigned: boolean;
   /** False while no Internal Quality Assurer is assigned, which blocks sign-off. */
   hasQualityAssurer: boolean;
   /** The units of the same learning aim, for the "Unit" dropdown. */
@@ -156,6 +158,7 @@ export interface UnitProgressDetail {
   relatedActivities: string[];
   attachments: string[];
   comments: UnitComment[];
-  /** How the signed-in user is named on a comment they send. */
+  /** How the signed-in user is named on a comment they send, and who it goes to. */
   senderName: string;
+  recipientName: string;
 }

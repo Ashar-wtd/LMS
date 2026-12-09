@@ -2,6 +2,8 @@ export interface FormQuestion {
   /** Used as the field name when the form is submitted. */
   id: string;
   label: string;
+  /** How it is answered. Left out for a box of free text. */
+  kind?: "text" | "yes-no";
 }
 
 export const EXIT_REVIEW_FORM_NAME = "Exit review and Programme Evaluation";

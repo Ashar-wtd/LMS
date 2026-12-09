@@ -29,3 +29,21 @@ export interface SaveProfileState {
   status: "idle" | "saved" | "error";
   message: string;
 }
+
+/**
+ * What a learner has recorded under "Equality, LLDD and Health". Each value
+ * is one of the choices offered for it, or "" for "Unknown".
+ */
+export interface EqualityDetails {
+  ethnicity: string;
+  sex: string;
+  /** Whether the learner considers they have a learning difficulty or health problem. */
+  llddStatus: string;
+  primaryCondition: string;
+}
+
+/** The learner's answers, with the choices offered for each dropdown. */
+export interface EqualitySection {
+  values: EqualityDetails;
+  options: Record<keyof EqualityDetails, string[]>;
+}

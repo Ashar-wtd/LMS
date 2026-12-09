@@ -1,24 +1,15 @@
 import Link from "next/link";
+import { QuestionGrid } from "@/components/trainer/forms/question-grid";
 import { FilledField, filledControlClass } from "@/components/ui/filled-field";
 import { Panel } from "@/components/ui/panel";
 import { SignatureField } from "@/components/ui/signature-field";
 import { EXIT_REVIEW_QUESTIONS } from "@/config/forms/exit-review";
-import { cn } from "@/lib/cn";
 import type { FormSignature } from "@/types/learner-forms";
 
-interface ExitReviewFormProps {
-  signature: FormSignature;
-  /** Where "Cancel" goes. */
-  cancelHref: string;
-}
-
-export function ExitReviewForm({ signature, cancelHref }: ExitReviewFormProps) {
-  const lastIndex = EXIT_REVIEW_QUESTIONS.length - 1;
-  const hasOddCount = EXIT_REVIEW_QUESTIONS.length % 2 === 1;
-
+/** The two panels of questions of the "Exit review and Programme Evaluation" form. */
+export function ExitReviewFields() {
   return (
-    // TODO: add an `action` (a Server Action or API call) and a save button.
-    <form className="space-y-5">
+    <>
       <Panel title="Learner Name and Date">
         <div className="grid gap-4 md:grid-cols-2">
           <FilledField label="Learners Name" required>
@@ -41,30 +32,24 @@ export function ExitReviewForm({ signature, cancelHref }: ExitReviewFormProps) {
       </Panel>
 
       <Panel title="Programme Evaluation">
-        <div className="grid gap-4 md:grid-cols-2">
-          {EXIT_REVIEW_QUESTIONS.map((question, index) => (
-            <FilledField
-              key={question.id}
-              label={question.label}
-              // A last question without a partner spans both columns.
-              className={cn(
-                hasOddCount && index === lastIndex && "md:col-span-2",
-              )}
-            >
-              <textarea
-                name={question.id}
-                rows={1}
-                placeholder="Text"
-                // Grows with the text in browsers that support field-sizing.
-                className={cn(
-                  filledControlClass,
-                  "resize-y [field-sizing:content]",
-                )}
-              />
-            </FilledField>
-          ))}
-        </div>
+        <QuestionGrid questions={EXIT_REVIEW_QUESTIONS} />
       </Panel>
+    </>
+  );
+}
+
+interface ExitReviewFormProps {
+  signature: FormSignature;
+  /** Where "Cancel" goes. */
+  cancelHref: string;
+}
+
+/** The form as a trainer opens it from Learner Forms. */
+export function ExitReviewForm({ signature, cancelHref }: ExitReviewFormProps) {
+  return (
+    // TODO: add an `action` (a Server Action or API call) and a save button.
+    <form className="space-y-5">
+      <ExitReviewFields />
 
       <Panel title="Signature">
         <SignatureField signature={signature} />

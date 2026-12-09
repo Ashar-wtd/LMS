@@ -7,6 +7,7 @@ import {
 } from "@/config/learner-nav";
 import { getCurrentLearner } from "@/lib/current-user";
 import { inter } from "@/lib/fonts";
+import { getMessageMenuData } from "@/lib/mock/messages";
 import { getTaskMenuData } from "@/lib/mock/tasks";
 
 /** Frame of the learner's own portal: the same shell as the trainer's, with the learner's menus. */
@@ -15,10 +16,11 @@ export default async function LearnerLayout({
 }: {
   children: ReactNode;
 }) {
-  const [user, taskMenu] = await Promise.all([
+  const [user, taskMenu, messageMenu] = await Promise.all([
     getCurrentLearner(),
     // TODO: load the learner's own tasks once the task API exists.
     getTaskMenuData(),
+    getMessageMenuData(),
   ]);
 
   return (
@@ -29,6 +31,7 @@ export default async function LearnerLayout({
         links={LEARNER_PORTAL_LINKS}
         user={user}
         taskMenu={taskMenu}
+        messageMenu={messageMenu}
       >
         {children}
       </PortalShell>

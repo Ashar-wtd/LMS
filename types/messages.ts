@@ -23,4 +23,21 @@ export interface Conversation {
   messages: ChatMessage[];
 }
 
+/** A message as listed in the top bar's message menu. */
+export interface MessageSummary {
+  id: string;
+  senderName: string;
+  text: string;
+  /** ISO date and time, "YYYY-MM-DDTHH:mm". */
+  sentAt: string;
+}
+
+/** What the top bar's message menu shows. */
+export interface MessageMenuData {
+  /** Number on the badge: messages not read yet. */
+  unreadCount: number;
+  /** The latest messages, newest first. */
+  recent: MessageSummary[];
+}
+
 export type ConversationTab = "all" | "unread" | "unresolved";

@@ -1,3 +1,4 @@
+import { getOwnFormPage, OWN_FORMS, type OwnFormId } from "@/config/forms";
 import type { LearnerPortfolio } from "@/types/learner-portfolio";
 
 export const LEARNERS_BASE_PATH = "/trainer/learners";
@@ -23,6 +24,14 @@ export const NEW_APPOINTMENT_PATH = `${LEARNER_PORTAL_PATH}/visits/appointment/n
 
 /** The page that lists the file types that can be uploaded as evidence. */
 export const SUPPORTED_FILE_TYPES_PAGE = "supported-file-types";
+export const LEARNING_SUPPORT_FORM_PAGE = "learning-support-form";
+
+/** Address of a form's saved copies in the learner's portal, or of one copy. */
+export function getOwnFormPath(formId: OwnFormId, instanceId = ""): string {
+  const base = `${LEARNER_PORTAL_PATH}/${getOwnFormPage(formId)}`;
+  return instanceId ? `${base}/${encodeURIComponent(instanceId)}` : base;
+}
+
 /** The page that holds a learner's evidence files and links. */
 export const EVIDENCE_FILES_PAGE = "learning-activity-evidence";
 
@@ -235,9 +244,21 @@ export function getShortcuts(
     ];
   }
   if (tab === "Forms") {
-    return [
-      shortcut("5.Learning Support Form*", "form", "learning-support-form"),
-    ];
+    const supportForm = shortcut(
+      "5.Learning Support Form*",
+      "form",
+      LEARNING_SUPPORT_FORM_PAGE,
+    );
+    // A learner also fills in their own forms. A trainer has those under
+    // "Forms & Templates" instead.
+    return isOwnPortfolio(learnerId)
+      ? [
+          ...(Object.keys(OWN_FORMS) as OwnFormId[]).map((formId) =>
+            shortcut(OWN_FORMS[formId].name, "form", getOwnFormPage(formId)),
+          ),
+          supportForm,
+        ]
+      : [supportForm];
   }
   if (tab === "Progress") {
     return [

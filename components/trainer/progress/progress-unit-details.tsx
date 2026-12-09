@@ -60,7 +60,7 @@ export function ProgressUnitDetails({
       {
         id: crypto.randomUUID(),
         from: unit.senderName,
-        to: `${unit.learnerName} (Learner)`,
+        to: unit.recipientName,
         sentAt: getLocalIsoNow().slice(0, 16),
         isRead: false,
         text,
@@ -82,11 +82,17 @@ export function ProgressUnitDetails({
             label: String(number),
           }))}
         />
-        {!unit.hasQualityAssurer && (
-          <p className="text-xs text-red-600">
-            This Unit cannot be signed off until an Internal Quality Assurer has
-            been assigned to this learner for this learning aim!
+        {unit.isSigned ? (
+          <p className="text-xs text-green-700">
+            This plan of activity/action has already been signed.
           </p>
+        ) : (
+          !unit.hasQualityAssurer && (
+            <p className="text-xs text-red-600">
+              This Unit cannot be signed off until an Internal Quality Assurer
+              has been assigned to this learner for this learning aim!
+            </p>
+          )
         )}
       </div>
 

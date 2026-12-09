@@ -74,8 +74,7 @@ export const TRAINER_NAV_ITEMS: NavItem[] = [
 ];
 
 export const TRAINER_USER_MENU_ITEMS: UserMenuItem[] = [
-  // TODO: the design shows an arrow on "Set Status" but not what it opens.
-  { label: "Set Status", href: "/trainer/status" },
+  { label: "Set Status", opens: "status" },
   { label: "My Profile", href: "/trainer/profile" },
   { label: "My Activity", href: "/trainer/activity" },
   { label: "User Guide", href: "/trainer/user-guide" },

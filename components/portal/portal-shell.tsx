@@ -10,6 +10,7 @@ import type {
   PortalUser,
   UserMenuItem,
 } from "@/types/navigation";
+import type { MessageMenuData } from "@/types/messages";
 import type { TaskMenuData } from "@/types/tasks";
 
 interface PortalShellProps {
@@ -18,6 +19,7 @@ interface PortalShellProps {
   links: PortalLinks;
   user: PortalUser;
   taskMenu: TaskMenuData;
+  messageMenu: MessageMenuData;
   children: ReactNode;
 }
 
@@ -28,6 +30,7 @@ export function PortalShell({
   links,
   user,
   taskMenu,
+  messageMenu,
   children,
 }: PortalShellProps) {
   const [collapsed, setCollapsed] = useState(false);
@@ -65,6 +68,7 @@ export function PortalShell({
           userMenuItems={userMenuItems}
           links={links}
           taskMenu={taskMenu}
+          messageMenu={messageMenu}
           onOpenMobileNav={() => setMobileNavOpen(true)}
         />
         {/*

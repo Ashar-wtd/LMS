@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { LearningSupportForm } from "@/components/trainer/learning-support/learning-support-form";
-import { BackLink } from "@/components/ui/back-link";
-import { getLearnerPath } from "@/config/learner-portfolio";
-import { getLearningSupportForm } from "@/lib/mock/learning-support";
+import { LearningSupportView } from "@/components/trainer/learning-support/learning-support-view";
 
 export const metadata: Metadata = {
   title: "Learning Support Form",
@@ -26,19 +23,5 @@ export default function LearningSupportFormPage({ params }: PageProps) {
 
 async function Content({ params }: PageProps) {
   const { learnerId } = await params;
-  const formsHref = getLearnerPath(learnerId, "forms");
-  const data = await getLearningSupportForm(learnerId);
-
-  return (
-    <div className="space-y-4">
-      <div className="flex items-center gap-3">
-        <BackLink href={formsHref} label="Back to learner portfolio" />
-        <h1 className="text-xl font-bold text-neutral-900">
-          5.Learning Support Form
-        </h1>
-      </div>
-
-      <LearningSupportForm data={data} cancelHref={formsHref} />
-    </div>
-  );
+  return <LearningSupportView learnerId={learnerId} />;
 }

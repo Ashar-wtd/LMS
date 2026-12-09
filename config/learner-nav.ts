@@ -1,8 +1,10 @@
+import { getOwnFormPage, OWN_FORMS, type OwnFormId } from "@/config/forms";
 import {
   EVIDENCE_FILES_PAGE,
   getLearnerPath,
   LEARNER_CALENDAR_PATH,
   LEARNER_PORTAL_PATH,
+  LEARNING_SUPPORT_FORM_PAGE,
   LEARNING_JOURNALS_PATH,
   OWN_EVIDENCE_PATH,
   OWN_PORTFOLIO_ID,
@@ -20,6 +22,8 @@ const page = (name = "") => getLearnerPath(OWN_PORTFOLIO_ID, name);
 const portalPage = (name: string) => `${LEARNER_PORTAL_PATH}/${name}`;
 
 export const LEARNER_COURSES_PATH = portalPage("courses");
+export const LEARNER_PROFILE_PATH = portalPage("profile");
+export const LEARNER_EMAIL_PREFERENCES_PATH = portalPage("email-preference");
 
 export const LEARNER_PORTAL_LINKS: PortalLinks = {
   home: page(),
@@ -36,6 +40,18 @@ export const LEARNER_NAV_ITEMS: NavItem[] = [
     icon: "dashboard",
     breadcrumbParent: "Dashboards",
     subPages: [
+      // The learner's own forms. Listed before the Forms tab, which their
+      // addresses start with.
+      ...(Object.keys(OWN_FORMS) as OwnFormId[]).map((formId) => ({
+        label: OWN_FORMS[formId].name,
+        href: page(getOwnFormPage(formId)),
+        parentIsUser: true,
+      })),
+      {
+        label: "5.Learning Support Form",
+        href: page(LEARNING_SUPPORT_FORM_PAGE),
+        parentIsUser: true,
+      },
       // The other three tabs of the portfolio.
       { label: "Dashboard", href: page("manage") },
       { label: "Dashboard", href: page("progress") },
@@ -43,6 +59,7 @@ export const LEARNER_NAV_ITEMS: NavItem[] = [
       { label: "Plan Of Activity/action", href: page("plan-of-activity") },
       { label: "Progress Review Details", href: page("progress-reviews") },
       { label: "Unit", href: page("learning-aim/units") },
+      { label: "My Profile", href: LEARNER_PROFILE_PATH },
       // Pages opened from the dashboard, shown under the learner's name.
       { label: "Calendar", href: LEARNER_CALENDAR_PATH, parentIsUser: true },
       { label: "Activity Log", href: page("activity"), parentIsUser: true },
@@ -132,6 +149,13 @@ export const LEARNER_NAV_ITEMS: NavItem[] = [
     href: page("progress-detail"),
     icon: "progress",
     breadcrumbParent: "Dashboards",
+    subPages: [
+      {
+        label: "Progress Unit Details",
+        href: page("progress-detail"),
+        childrenOnly: true,
+      },
+    ],
   },
   {
     label: "Resources",
@@ -150,14 +174,15 @@ export const LEARNER_NAV_ITEMS: NavItem[] = [
     href: page("messages"),
     icon: "message",
     breadcrumbParent: "Dashboards",
+    breadcrumbLabel: "Messages",
   },
 ];
 
 export const LEARNER_USER_MENU_ITEMS: UserMenuItem[] = [
-  // TODO: the design shows an arrow on each of these but not what it opens.
-  { label: "Set Status", href: portalPage("status") },
-  { label: "My Profile", href: portalPage("profile") },
-  { label: "Email preference", href: portalPage("email-preference") },
+  { label: "Set Status", opens: "status" },
+  { label: "My Profile", href: LEARNER_PROFILE_PATH },
+  // TODO: this page and the last two are not designed yet, so they 404.
+  { label: "Email preference", href: LEARNER_EMAIL_PREFERENCES_PATH },
   { label: "My Activity", href: page("activity") },
   { label: "User Guide", href: portalPage("user-guide") },
   { label: "System Announcements", href: portalPage("announcements") },

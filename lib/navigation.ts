@@ -2,7 +2,8 @@ import type { NavItem, NavLink } from "@/types/navigation";
 
 /** True when `pathname` is the link's page or a page beneath it. */
 function isWithin(link: NavLink, pathname: string): boolean {
-  return pathname === link.href || pathname.startsWith(`${link.href}/`);
+  if (pathname.startsWith(`${link.href}/`)) return true;
+  return pathname === link.href && !link.childrenOnly;
 }
 
 /** The sub-page of `item` that the current path is on, if any. */

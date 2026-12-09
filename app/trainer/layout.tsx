@@ -7,6 +7,7 @@ import {
 } from "@/config/trainer-nav";
 import { getCurrentUser } from "@/lib/current-user";
 import { inter } from "@/lib/fonts";
+import { getMessageMenuData } from "@/lib/mock/messages";
 import { getTaskMenuData } from "@/lib/mock/tasks";
 
 export default async function TrainerLayout({
@@ -14,9 +15,10 @@ export default async function TrainerLayout({
 }: {
   children: ReactNode;
 }) {
-  const [user, taskMenu] = await Promise.all([
+  const [user, taskMenu, messageMenu] = await Promise.all([
     getCurrentUser(),
     getTaskMenuData(),
+    getMessageMenuData(),
   ]);
 
   return (
@@ -27,6 +29,7 @@ export default async function TrainerLayout({
         links={TRAINER_PORTAL_LINKS}
         user={user}
         taskMenu={taskMenu}
+        messageMenu={messageMenu}
       >
         {children}
       </PortalShell>

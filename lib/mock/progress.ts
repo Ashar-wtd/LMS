@@ -1,3 +1,4 @@
+import { isOwnPortfolio } from "@/config/learner-portfolio";
 import type {
   GapNode,
   LearningGrowth,
@@ -313,6 +314,11 @@ export async function getProgressUnit(
   const aim = AIMS_BY_UNIT[number]?.find(([id]) => id === aimId);
   if (!aim) return null;
 
+  // The two designs differ: the learner's shows a signed unit, the trainer's
+  // one that is waiting for an Internal Quality Assurer.
+  const isOwn = isOwnPortfolio(learnerId);
+  const learner = "John Doe (Learner)";
+
   return {
     id: unitId,
     number,
@@ -321,7 +327,8 @@ export async function getProgressUnit(
     learnerName: "John Doe",
     aimName: aim[1],
     awardingBodyRegistration: "Pending",
-    hasQualityAssurer: false,
+    isSigned: isOwn,
+    hasQualityAssurer: isOwn,
     aimUnits: Object.entries(AIMS_BY_UNIT)
       .filter(([, aims]) => aims.some(([id]) => id === aimId))
       .map(([unitNumber]) => ({
@@ -355,6 +362,8 @@ export async function getProgressUnit(
         text: "Good job",
       },
     ],
-    senderName: "Joe Arther (Trainer)",
+    // A comment goes from whoever is signed in to the other of the two.
+    senderName: isOwn ? learner : "Joe Arther (Trainer)",
+    recipientName: isOwn ? "Tahmidul Hassan (Trainer)" : learner,
   };
 }

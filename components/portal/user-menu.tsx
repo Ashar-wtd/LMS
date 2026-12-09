@@ -4,9 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useId, useRef, useState } from "react";
 import { ChevronDown, ChevronRight, UserRound } from "lucide-react";
+import { SetStatusDialog } from "@/components/portal/set-status-dialog";
 import { useDismiss } from "@/hooks/use-dismiss";
 import { cn } from "@/lib/cn";
 import type { PortalUser, UserMenuItem } from "@/types/navigation";
+
+const itemClass =
+  "flex w-full items-center justify-between gap-3 rounded-md px-3 py-2 text-left text-sm text-neutral-800 hover:bg-neutral-100";
 
 interface UserMenuProps {
   user: PortalUser;
@@ -15,6 +19,7 @@ interface UserMenuProps {
 
 export function UserMenu({ user, items }: UserMenuProps) {
   const [open, setOpen] = useState(false);
+  const [isStatusOpen, setIsStatusOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
 
@@ -60,23 +65,50 @@ export function UserMenu({ user, items }: UserMenuProps) {
           aria-label="Account"
           className="absolute right-0 top-full z-50 mt-2 w-56 rounded-lg border border-neutral-200 bg-white p-1 shadow-lg"
         >
-          {items.map((item) => (
-            <li key={item.href} role="none">
-              <Link
-                href={item.href}
-                role="menuitem"
-                onClick={close}
-                className="flex items-center justify-between gap-3 rounded-md px-3 py-2 text-sm text-neutral-800 hover:bg-neutral-100"
-              >
-                {item.label}
-                <ChevronRight
-                  className="size-4 text-neutral-400"
-                  aria-hidden="true"
-                />
-              </Link>
-            </li>
-          ))}
+          {items.map((item) => {
+            const arrow = (
+              <ChevronRight
+                className="size-4 text-neutral-400"
+                aria-hidden="true"
+              />
+            );
+
+            return (
+              <li key={item.label} role="none">
+                {"href" in item ? (
+                  <Link
+                    href={item.href}
+                    role="menuitem"
+                    onClick={close}
+                    className={itemClass}
+                  >
+                    {item.label}
+                    {arrow}
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    aria-haspopup="dialog"
+                    onClick={() => {
+                      close();
+                      setIsStatusOpen(true);
+                    }}
+                    className={itemClass}
+                  >
+                    {item.label}
+                    {arrow}
+                  </button>
+                )}
+              </li>
+            );
+          })}
         </ul>
+      )}
+
+      {/* Only rendered while open, so it starts from the saved status each time. */}
+      {isStatusOpen && (
+        <SetStatusDialog onClose={() => setIsStatusOpen(false)} />
       )}
     </div>
   );

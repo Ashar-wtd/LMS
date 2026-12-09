@@ -1,4 +1,4 @@
-import type { Conversation } from "@/types/messages";
+import type { Conversation, MessageMenuData } from "@/types/messages";
 
 const PLACEHOLDER_TEXT = "Enter your message description here...";
 
@@ -82,4 +82,21 @@ export async function getLearnerConversations(
   learnerId: string,
 ): Promise<Conversation[]> {
   return learnerId ? getConversations() : [];
+}
+
+/**
+ * The latest messages for the top bar, copied from the design.
+ * TODO: replace with a call to the messaging API for the signed-in user.
+ */
+export async function getMessageMenuData(): Promise<MessageMenuData> {
+  const sample = {
+    senderName: "John Doe",
+    text: "Learning activity added to portfolio",
+    sentAt: "2025-03-10T19:24",
+  };
+
+  return {
+    unreadCount: 3,
+    recent: ["1", "2", "3"].map((id) => ({ ...sample, id })),
+  };
 }

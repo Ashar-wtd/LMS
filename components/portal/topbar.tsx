@@ -1,8 +1,8 @@
 import { Suspense } from "react";
-import { Menu, MessageCircle } from "lucide-react";
+import { Menu } from "lucide-react";
 import { AccountSearch } from "@/components/portal/account-search";
 import { CurrentBreadcrumbs } from "@/components/portal/current-breadcrumbs";
-import { IconBadgeLink } from "@/components/portal/icon-badge-button";
+import { MessageMenu } from "@/components/portal/message-menu";
 import { TaskMenu } from "@/components/portal/task-menu";
 import { UserMenu } from "@/components/portal/user-menu";
 import type {
@@ -11,6 +11,7 @@ import type {
   PortalUser,
   UserMenuItem,
 } from "@/types/navigation";
+import type { MessageMenuData } from "@/types/messages";
 import type { TaskMenuData } from "@/types/tasks";
 
 interface TopbarProps {
@@ -20,6 +21,7 @@ interface TopbarProps {
   userMenuItems: UserMenuItem[];
   links: PortalLinks;
   taskMenu: TaskMenuData;
+  messageMenu: MessageMenuData;
   onOpenMobileNav: () => void;
 }
 
@@ -29,6 +31,7 @@ export function Topbar({
   userMenuItems,
   links,
   taskMenu,
+  messageMenu,
   onOpenMobileNav,
 }: TopbarProps) {
   return (
@@ -51,10 +54,7 @@ export function Topbar({
       <div className="flex items-center gap-2">
         <AccountSearch />
         <TaskMenu data={taskMenu} tasksHref={links.tasks} />
-        {/* TODO: replace the placeholder count with the real unread count. */}
-        <IconBadgeLink label="Messages" href={links.messages} count={1}>
-          <MessageCircle className="size-5" aria-hidden="true" />
-        </IconBadgeLink>
+        <MessageMenu data={messageMenu} messagesHref={links.messages} />
         <UserMenu user={user} items={userMenuItems} />
       </div>
     </header>

@@ -1,6 +1,3 @@
-import type { ReactNode } from "react";
-import Link from "next/link";
-
 const buttonClass =
   "relative rounded-md p-2 text-neutral-700 hover:bg-neutral-100 hover:text-neutral-900";
 
@@ -26,32 +23,6 @@ export function IconBadge({ count }: IconBadgeProps) {
 /** Accessible name for an icon button with a count, e.g. "Messages, 3 unread". */
 export function getBadgeLabel(label: string, count: number): string {
   return count > 0 ? `${label}, ${count} unread` : label;
-}
-
-interface IconBadgeLinkProps {
-  label: string;
-  href: string;
-  count?: number;
-  children: ReactNode;
-}
-
-/** Icon link with an optional count badge, for the top bar. */
-export function IconBadgeLink({
-  label,
-  href,
-  count = 0,
-  children,
-}: IconBadgeLinkProps) {
-  return (
-    <Link
-      href={href}
-      aria-label={getBadgeLabel(label, count)}
-      className={buttonClass}
-    >
-      {children}
-      <IconBadge count={count} />
-    </Link>
-  );
 }
 
 export { buttonClass as iconBadgeButtonClass };

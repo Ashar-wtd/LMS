@@ -14,7 +14,12 @@ import { FilledField, filledControlClass } from "@/components/ui/filled-field";
 import { saveProfile } from "@/lib/actions/profile";
 import { cn } from "@/lib/cn";
 import { formatDateTime } from "@/lib/format";
-import type { SaveProfileState, UserProfile } from "@/types/profile";
+import type {
+  EqualityDetails,
+  EqualitySection,
+  SaveProfileState,
+  UserProfile,
+} from "@/types/profile";
 
 const PRONOUN_OPTIONS = ["He/Him", "She/Her", "They/Them"];
 const INITIAL_STATE: SaveProfileState = { status: "idle", message: "" };
@@ -35,13 +40,36 @@ const TEXT_FIELDS = {
 
 type TextFieldName = keyof typeof TEXT_FIELDS;
 
+/** Dropdowns of "Equality, LLDD and Health", in display order. */
+const EQUALITY_FIELDS: { name: keyof EqualityDetails; label: string }[] = [
+  { name: "ethnicity", label: "Ethnicity" },
+  { name: "llddStatus", label: "Learner's LLDD and Health Status:" },
+  { name: "sex", label: "Sex:" },
+  { name: "primaryCondition", label: "Primary LLDD or Health Condition:" },
+];
+
 interface ProfileFormProps {
   profile: UserProfile;
   /** IANA time zone names offered in the Time Zone dropdown. */
   timeZones: string[];
+  /** Where "Cancel" goes: the portal's dashboard. */
+  cancelHref: string;
+  /** TODO: point this at the real Email Preferences page. It 404s for now. */
+  emailPreferencesHref: string;
+  /** Text of the button that saves the form. */
+  submitLabel?: string;
+  /** The "Equality, LLDD and Health" section, which only a learner's profile has. */
+  equality?: EqualitySection;
 }
 
-export function ProfileForm({ profile, timeZones }: ProfileFormProps) {
+export function ProfileForm({
+  profile,
+  timeZones,
+  cancelHref,
+  emailPreferencesHref,
+  submitLabel = "Save",
+  equality,
+}: ProfileFormProps) {
   const [state, formAction, isSaving] = useActionState(
     saveProfile,
     INITIAL_STATE,
@@ -94,8 +122,7 @@ export function ProfileForm({ profile, timeZones }: ProfileFormProps) {
             <SquareCheck className="size-4 shrink-0" aria-hidden="true" />
             <span>
               Please note emails are now managed on the{" "}
-              {/* TODO: point this at the real Email Preferences page. */}
-              <Link href="/trainer/settings/email" className="underline">
+              <Link href={emailPreferencesHref} className="underline">
                 Email Preferences
               </Link>{" "}
               page
@@ -146,16 +173,36 @@ export function ProfileForm({ profile, timeZones }: ProfileFormProps) {
         </div>
       </section>
 
+      {equality && (
+        <section className="rounded-lg bg-neutral-100 p-4">
+          <h2 className="text-sm font-semibold text-neutral-900">
+            Equality, LLDD and Health
+          </h2>
+          <div className="mt-3 grid gap-4 md:grid-cols-[1fr_2fr]">
+            {EQUALITY_FIELDS.map(({ name, label }) => (
+              <SelectField
+                key={name}
+                name={name}
+                label={label}
+                defaultValue={equality.values[name]}
+                options={equality.options[name]}
+                emptyLabel="Unknown"
+              />
+            ))}
+          </div>
+        </section>
+      )}
+
       <div className="flex flex-wrap items-center gap-3">
         <button
           type="submit"
           disabled={isSaving}
           className="inline-flex h-8 items-center rounded-md bg-neutral-900 px-3 text-xs font-medium text-white hover:bg-neutral-700 disabled:opacity-60"
         >
-          {isSaving ? "Saving…" : "Save"}
+          {isSaving ? "Saving…" : submitLabel}
         </button>
         <Link
-          href="/trainer/dashboard"
+          href={cancelHref}
           className="inline-flex h-8 items-center rounded-md border border-neutral-200 px-3 text-xs font-medium text-neutral-900 hover:bg-neutral-100"
         >
           Cancel
@@ -179,9 +226,17 @@ interface SelectFieldProps {
   label: string;
   defaultValue: string;
   options: string[];
+  /** Text of the first choice, which means "not set". */
+  emptyLabel?: string;
 }
 
-function SelectField({ name, label, defaultValue, options }: SelectFieldProps) {
+function SelectField({
+  name,
+  label,
+  defaultValue,
+  options,
+  emptyLabel = "None",
+}: SelectFieldProps) {
   return (
     <FilledField label={label} surface="white" className="relative">
       <select
@@ -189,7 +244,7 @@ function SelectField({ name, label, defaultValue, options }: SelectFieldProps) {
         defaultValue={defaultValue}
         className={cn(filledControlClass, "appearance-none pr-6")}
       >
-        <option value="">None</option>
+        <option value="">{emptyLabel}</option>
         {options.map((option) => (
           <option key={option} value={option}>
             {option}
