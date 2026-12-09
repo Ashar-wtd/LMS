@@ -2,41 +2,16 @@
 
 import { useState, useSyncExternalStore } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { getMonthWeeks } from "@/lib/calendar";
+import {
+  FULL_MONTH_NAMES,
+  getMonthWeeks,
+  shiftMonth,
+  WEEKDAYS,
+  type MonthView,
+} from "@/lib/calendar";
 import { cn } from "@/lib/cn";
 import { selectDay, toDateRange, type DateSelection } from "@/lib/date-range";
 import type { DateRange } from "@/types/trainer-dashboard";
-
-const WEEKDAYS = [
-  { short: "Mo", full: "Monday" },
-  { short: "Tu", full: "Tuesday" },
-  { short: "We", full: "Wednesday" },
-  { short: "Th", full: "Thursday" },
-  { short: "Fr", full: "Friday" },
-  { short: "Sa", full: "Saturday" },
-  { short: "Su", full: "Sunday" },
-];
-
-const MONTHS = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
-
-interface MonthView {
-  year: number;
-  /** Zero-based: 0 is January. */
-  month: number;
-}
 
 interface VisitCalendarProps {
   /** Month shown first. Defaults to the current month. */
@@ -50,13 +25,7 @@ interface VisitCalendarProps {
 /** "2025-05-22" becomes "22 May 2025". */
 function formatDate(iso: string): string {
   const [year, month, day] = iso.split("-").map(Number);
-  return `${day} ${MONTHS[month - 1]} ${year}`;
-}
-
-/** The month `offset` months away from `view`. */
-function shiftMonth(view: MonthView, offset: number): MonthView {
-  const shifted = new Date(Date.UTC(view.year, view.month + offset, 1));
-  return { year: shifted.getUTCFullYear(), month: shifted.getUTCMonth() };
+  return `${day} ${FULL_MONTH_NAMES[month - 1]} ${year}`;
 }
 
 const subscribeToNothing = () => () => {};
@@ -121,7 +90,7 @@ export function VisitCalendar({
     <div>
       <div className="flex items-center justify-between border-b border-neutral-200 pb-3">
         <p aria-live="polite" className="text-base font-bold text-neutral-900">
-          {MONTHS[view.month]} {view.year}
+          {FULL_MONTH_NAMES[view.month]} {view.year}
         </p>
         <div className="flex gap-2">
           <button

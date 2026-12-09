@@ -26,6 +26,7 @@ import {
   getLearnerPath,
   getPanelQuery,
   isOwnPortfolio,
+  LEARNER_CALENDAR_PATH,
   LEARNER_PORTAL_PATH,
   type PortfolioTab,
 } from "@/config/learner-portfolio";
@@ -112,7 +113,11 @@ export function LearnerPortfolioView({
           </div>
         </StatCard>
 
-        <CalendarCard range={portfolio.calendarRange} />
+        <CalendarCard
+          range={portfolio.calendarRange}
+          // Only the learner's own portal has the full calendar.
+          calendarHref={isOwn ? LEARNER_CALENDAR_PATH : undefined}
+        />
         <TaskDueCard counts={portfolio.tasksDue} />
 
         <SummaryCard

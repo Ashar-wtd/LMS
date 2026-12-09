@@ -15,6 +15,7 @@ import {
   OWN_PORTFOLIO_ID,
 } from "@/config/learner-portfolio";
 import { cn } from "@/lib/cn";
+import { formatCriterion } from "@/lib/criteria-tree";
 import type { JournalActivity } from "@/types/journals";
 import type { Criterion, TemplateResource } from "@/types/templates";
 
@@ -126,9 +127,7 @@ export function JournalSections({
       >
         {criteriaIds.map((id) => {
           const criterion = criteria.find((other) => other.id === id);
-          const name = criterion
-            ? `[${criterion.code}] ${criterion.text}`
-            : `[${id}]`;
+          const name = criterion ? formatCriterion(criterion) : `[${id}]`;
 
           return (
             <li key={id} className="flex items-center gap-2">

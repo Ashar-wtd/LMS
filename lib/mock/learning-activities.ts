@@ -1,9 +1,23 @@
 import { isOwnPortfolio } from "@/config/learner-portfolio";
+import { getCriteria } from "@/lib/criteria-tree";
+import { getCriteriaTree } from "@/lib/mock/templates";
 import type {
   LearningActivityDetail,
   LearningActivityList,
   UnlockOptions,
 } from "@/types/learning-activities";
+
+/** Methods offered as primary and secondary method of an activity. */
+const METHOD_OPTIONS = [
+  "Assignment",
+  "FS Prep",
+  "Gateway",
+  "Observation",
+  "Project",
+  "Questions",
+  "SLC Observation",
+  "Teaching and Learning",
+];
 
 const SAMPLE_RESOURCE = {
   name: "OneFile documentation.pdf",
@@ -108,7 +122,7 @@ export async function getLearningActivity(
   activityRef: string,
 ): Promise<LearningActivityDetail | null> {
   const ref = activityRef.toUpperCase();
-  // "new" is where "Create Learning Activity" goes. That page is not designed yet.
+  // "new" is the page that starts an activity, not the reference of one.
   if (ref === "NEW") return null;
   const isCompleted = COMPLETED_REFS.includes(ref);
   // Whoever is signed in is the one who can sign next.
@@ -116,6 +130,7 @@ export async function getLearningActivity(
 
   return {
     ref,
+    selfStarted: null,
     isCompleted,
     planId: isCompleted ? null : "1",
     plannedAssessment: isCompleted
@@ -126,16 +141,7 @@ export async function getLearningActivity(
     primaryMethod: "Assignment",
     date: "2025-01-03",
     secondaryMethods: [],
-    methodOptions: [
-      "Assignment",
-      "FS Prep",
-      "Gateway",
-      "Observation",
-      "Project",
-      "Questions",
-      "SLC Observation",
-      "Teaching and Learning",
-    ],
+    methodOptions: METHOD_OPTIONS,
     unitId: "skills",
     criteriaTags: ["[Unit 01] Skills", "[1] IT"],
     criteria: [
@@ -168,6 +174,81 @@ export async function getLearningActivity(
         isSigned: isCompleted,
         canSign: !isCompleted && !isLearnerSigningNext,
       },
+    ],
+    trainerName: "Joe Arther",
+    learnerName: "John Doe",
+  };
+}
+
+/**
+ * A learning activity the learner is about to start themselves: nothing
+ * filled in, with the reference it will get and everything it can be given.
+ * TODO: replace with a call to the learning activity API. The server should
+ * create the activity when "Start" is pressed and give back its reference.
+ */
+export async function getNewLearningActivity(
+  learnerId: string,
+): Promise<LearningActivityDetail> {
+  const [criteriaTree, { activities }] = await Promise.all([
+    getCriteriaTree(),
+    getLearningActivities(learnerId),
+  ]);
+
+  return {
+    ref: "AS2",
+    selfStarted: {
+      evidenceRecording: null,
+      criteriaTree,
+      criteriaIds: [],
+      visit: { visitType: "Not Specified", travelMinutes: "" },
+      visitTypes: [
+        "Not Specified",
+        "Face-to-face visit",
+        "Remote visit",
+        "Telephone call",
+      ],
+      journalOptions: {
+        categories: ["Classroom delivery", "Competition", "Learning Activity"],
+        activities: activities.map(({ ref, title }) => ({ ref, title })),
+        // The journal can count towards any criterion the activity could.
+        criteria: getCriteria(criteriaTree).map(({ id, label }) => ({
+          id,
+          code: "",
+          text: label,
+        })),
+      },
+    },
+    isCompleted: false,
+    planId: null,
+    plannedAssessment: "",
+    resources: [],
+    title: "",
+    primaryMethod: "",
+    date: "",
+    secondaryMethods: [],
+    methodOptions: METHOD_OPTIONS,
+    unitId: "skills",
+    criteriaTags: [],
+    criteria: [],
+    evidence: "",
+    evidenceFiles: [],
+    comments: [],
+    timesheet: {
+      startDate: "",
+      startTime: "",
+      trainerMinutes: "",
+      learnerMinutes: "",
+      isOffTheJob: false,
+    },
+    signatories: [
+      {
+        id: `learner-${learnerId}`,
+        signerName: "John Doe",
+        signerRole: "Learner",
+        isSigned: false,
+        canSign: true,
+      },
+      { id: "trainer", signerRole: "Trainer", isSigned: false, canSign: false },
     ],
     trainerName: "Joe Arther",
     learnerName: "John Doe",

@@ -133,7 +133,6 @@ export function OwnEvidenceList({ list }: OwnEvidenceListProps) {
           onChange={setShow}
           options={SHOW_OPTIONS}
         />
-        {/* TODO: the page that starts a new learning activity is not designed yet. */}
         <Link
           href={getLearningActivityPath(OWN_PORTFOLIO_ID, "new")}
           className={smallButtonClass}

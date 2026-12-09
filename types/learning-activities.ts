@@ -1,4 +1,9 @@
-import type { Criterion, TemplateResource } from "@/types/templates";
+import type { LearnerJournals } from "@/types/journals";
+import type {
+  CriteriaNode,
+  Criterion,
+  TemplateResource,
+} from "@/types/templates";
 import type { PlanComment, PlanSignatory } from "@/types/visits";
 
 /** Types for a learner's learning activities. Dates are "YYYY-MM-DD", times "HH:mm". */
@@ -56,10 +61,45 @@ export interface ActivityTimesheet {
   isOffTheJob: boolean;
 }
 
+/** How the evidence of an activity is recorded against its criteria. */
+export type EvidenceRecording = "holistic" | "separate";
+
+/** The "Visit" section of an activity the learner started. */
+export interface ActivityVisit {
+  visitType: string;
+  /** Whole minutes, kept as typed. "" means "not set". */
+  travelMinutes: string;
+}
+
+/**
+ * What only an activity the learner started themselves has: the criteria are
+ * theirs to choose, and it carries a visit and a learning journal.
+ */
+export interface SelfStartedActivity {
+  /** `null` until the learner has chosen on the "start" form. */
+  evidenceRecording: EvidenceRecording | null;
+  /** Every criterion the activity could be mapped to: aims, units, outcomes, criteria. */
+  criteriaTree: CriteriaNode[];
+  /** Ids of the criteria chosen so far. */
+  criteriaIds: string[];
+  visit: ActivityVisit;
+  visitTypes: string[];
+  /** What the activity's learning journal can be given. */
+  journalOptions: Pick<
+    LearnerJournals,
+    "categories" | "activities" | "criteria"
+  >;
+}
+
 /** One learning activity, as shown when it is opened from a list. */
 export interface LearningActivityDetail {
   /** Short reference, e.g. "FSE1". */
   ref: string;
+  /**
+   * Set for an activity the learner started themselves. `null` for one a
+   * trainer set, whose criteria are fixed and which has a timesheet instead.
+   */
+  selfStarted: SelfStartedActivity | null;
   /** A completed activity is read-only, apart from sending comments. */
   isCompleted: boolean;
   /** The plan the activity was set on, or `null` when it has none. */

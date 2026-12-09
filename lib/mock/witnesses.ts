@@ -1,3 +1,4 @@
+import { isOwnPortfolio } from "@/config/learner-portfolio";
 import type { PlanSignatory } from "@/types/visits";
 import type {
   PortfolioDownloadInfo,
@@ -27,14 +28,18 @@ function getSignatories(
     ...rest,
   });
 
+  // Whoever is signed in can tick their own box: the learner in the
+  // learner's portal, the trainer in the trainer's.
+  const isLearner = isOwnPortfolio(learnerId);
+
   return [
     signatory(`learner-${learnerId}`, "Learner", {
       signerName: "John Doe",
       date: "2025-03-03",
       isSigned: signedIds.includes("learner"),
+      canSign: isLearner,
     }),
-    // The signed-in trainer is the one who can tick a box here.
-    signatory("trainer", "Trainer", { canSign: true }),
+    signatory("trainer", "Trainer", { canSign: !isLearner }),
     signatory("iqa", "Internal Quality Assurer"),
     signatory("eqa", "External Quality Assurer"),
   ];

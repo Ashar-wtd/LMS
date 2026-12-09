@@ -1,16 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown } from "lucide-react";
 import { CriteriaTree } from "@/components/trainer/templates/criteria-tree";
+import { ExpandAllButton } from "@/components/trainer/templates/expand-all-button";
 import {
   primaryButtonClass,
   secondaryButtonClass,
-  smallButtonClass,
 } from "@/components/ui/button-styles";
 import { InlineSelect } from "@/components/ui/inline-select";
 import { Panel } from "@/components/ui/panel";
-import { cn } from "@/lib/cn";
 import {
   getBranchIds,
   getCriteria,
@@ -55,9 +53,6 @@ export function CriteriaPicker({
         },
       ];
 
-  const allBranchIds = getBranchIds(visibleTree);
-  const isAllExpanded = allBranchIds.every((id) => expandedIds.includes(id));
-
   function handleSave() {
     onSave(getCriteria(tree).filter(({ id }) => selectedIds.includes(id)));
   }
@@ -95,17 +90,12 @@ export function CriteriaPicker({
           <p className="text-xs font-semibold text-neutral-900">
             Select the criteria you wish to map to this question:
           </p>
-          <button
-            type="button"
-            onClick={() => setExpandedIds(isAllExpanded ? [] : allBranchIds)}
-            className={cn(smallButtonClass, "mt-2")}
-          >
-            {isAllExpanded ? "Collapse all" : "Expand all"}
-            <ChevronDown
-              aria-hidden="true"
-              className={cn("size-3.5", isAllExpanded && "rotate-180")}
-            />
-          </button>
+          <ExpandAllButton
+            branchIds={getBranchIds(visibleTree)}
+            expandedIds={expandedIds}
+            onChange={setExpandedIds}
+            className="mt-2"
+          />
         </div>
 
         <CriteriaTree

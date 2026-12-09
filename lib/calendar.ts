@@ -1,3 +1,47 @@
+export const FULL_MONTH_NAMES = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
+/** Days of the week, Monday first. */
+export const WEEKDAYS = [
+  { short: "Mo", full: "Monday" },
+  { short: "Tu", full: "Tuesday" },
+  { short: "We", full: "Wednesday" },
+  { short: "Th", full: "Thursday" },
+  { short: "Fr", full: "Friday" },
+  { short: "Sa", full: "Saturday" },
+  { short: "Su", full: "Sunday" },
+];
+
+/** A month of a year. `month` is zero-based: 0 is January. */
+export interface MonthView {
+  year: number;
+  month: number;
+}
+
+/** The month `offset` months away from `view`. */
+export function shiftMonth(view: MonthView, offset: number): MonthView {
+  const shifted = new Date(Date.UTC(view.year, view.month + offset, 1));
+  return { year: shifted.getUTCFullYear(), month: shifted.getUTCMonth() };
+}
+
+/** "2025-05-22" becomes "22 May 2025". */
+export function formatLongDate(iso: string): string {
+  const [year, month, day] = iso.split("-");
+  return `${day} ${FULL_MONTH_NAMES[Number(month) - 1]} ${year}`;
+}
+
 export interface CalendarDay {
   /** ISO date, "YYYY-MM-DD". */
   iso: string;

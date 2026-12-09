@@ -17,10 +17,25 @@ export const OWN_PORTFOLIO_ID = "me";
 /** Pages that only the learner's portal has. */
 export const LEARNING_JOURNALS_PATH = `${LEARNER_PORTAL_PATH}/learning-journals`;
 export const OWN_EVIDENCE_PATH = `${LEARNER_PORTAL_PATH}/evidence`;
+export const LEARNER_CALENDAR_PATH = `${LEARNER_PORTAL_PATH}/calendar`;
+/** TODO: the form that books an appointment is not designed yet, so this 404s. */
+export const NEW_APPOINTMENT_PATH = `${LEARNER_PORTAL_PATH}/visits/appointment/new`;
+
+/** The page that lists the file types that can be uploaded as evidence. */
+export const SUPPORTED_FILE_TYPES_PAGE = "supported-file-types";
+/** The page that holds a learner's evidence files and links. */
+export const EVIDENCE_FILES_PAGE = "learning-activity-evidence";
 
 /** True in the learner's own portal, false when a trainer looks at a learner. */
 export function isOwnPortfolio(learnerId: string): boolean {
   return learnerId === OWN_PORTFOLIO_ID;
+}
+
+/** How the back arrow to the portfolio is read out, in either portal. */
+export function getPortfolioBackLabel(learnerId: string): string {
+  return isOwnPortfolio(learnerId)
+    ? "Back to dashboard"
+    : "Back to learner portfolio";
 }
 
 /**
@@ -216,7 +231,6 @@ export function getShortcuts(
       shortcut("Download Portfolio", "download", "download-portfolio"),
       shortcut("Expert / Witnesses", "witness", "witnesses"),
       shortcut("Learning Aim", "aim", "learning-aim"),
-      // TODO: this page is not designed yet.
       shortcut("Portfolio Showcase", "showcase", "showcase"),
     ];
   }
@@ -235,11 +249,7 @@ export function getShortcuts(
   }
   const shortcuts = [
     shortcut("Activity", "activity", "activity"),
-    shortcut(
-      "Learning Activity Evidence",
-      "evidence",
-      "learning-activity-evidence",
-    ),
+    shortcut("Learning Activity Evidence", "evidence", EVIDENCE_FILES_PAGE),
     shortcut("Timesheet", "timesheet", "timesheet"),
     shortcut("Visit", "visit", "visits"),
   ];

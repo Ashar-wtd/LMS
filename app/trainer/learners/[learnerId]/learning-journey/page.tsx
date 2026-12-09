@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { LearningJourneyChart } from "@/components/trainer/progress/learning-journey";
-import { BackLink } from "@/components/ui/back-link";
-import { getLearnerPath } from "@/config/learner-portfolio";
-import { getLearningJourney } from "@/lib/mock/progress";
+import { LearningJourneyView } from "@/components/trainer/progress/learning-journey-view";
 
 export const metadata: Metadata = {
   title: "Learning Journey",
@@ -24,19 +21,5 @@ export default function LearningJourneyPage({ params }: PageProps) {
 
 async function Content({ params }: PageProps) {
   const { learnerId } = await params;
-  const journey = await getLearningJourney(learnerId);
-
-  return (
-    <div className="space-y-4">
-      <div className="flex items-center gap-3">
-        <BackLink
-          href={getLearnerPath(learnerId, "progress")}
-          label="Back to learner portfolio"
-        />
-        <h1 className="text-xl font-bold text-neutral-900">Learning Journey</h1>
-      </div>
-
-      <LearningJourneyChart journey={journey} />
-    </div>
-  );
+  return <LearningJourneyView learnerId={learnerId} />;
 }

@@ -3,7 +3,10 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, FileText } from "lucide-react";
+import { JournalForm } from "@/components/learner/journals/journal-form";
 import { CommentList } from "@/components/trainer/comments/comment-list";
+import { SelfStartedOverview } from "@/components/trainer/learning-activities/self-started-overview";
+import { SetCriteriaDialog } from "@/components/trainer/learning-activities/set-criteria-dialog";
 import { CriteriaSummary } from "@/components/trainer/templates/criteria-summary";
 import { PlanAttachments } from "@/components/trainer/visits/plan-attachments";
 import { PlanSectionNav } from "@/components/trainer/visits/plan-section-nav";
@@ -26,7 +29,10 @@ import {
   isOwnPortfolio,
   OWN_EVIDENCE_PATH,
 } from "@/config/learner-portfolio";
+import { groupSelectedCriteria } from "@/lib/criteria-tree";
 import { getLocalIsoNow } from "@/lib/date";
+import { EMPTY_JOURNAL_DRAFT } from "@/lib/journals";
+import type { JournalDraft } from "@/types/journals";
 import type {
   ActivityTimesheet,
   LearningActivityDetail,
@@ -34,15 +40,32 @@ import type {
 import type { TemplateResource } from "@/types/templates";
 import type { PlanComment } from "@/types/visits";
 
-/** The four sections "Information & Options" switches between. */
-const SECTIONS = {
+/** Every section "Information & Options" can switch to, with its title. */
+const SECTION_TITLES = {
   evidence: "Evidence",
   feedback: "Feedback & Comments",
   timesheet: "Timesheet",
+  visit: "Visit",
+  journal: "Learning Journals",
   signatures: "Declaration & Signatures",
 };
 
-type Section = keyof typeof SECTIONS;
+type Section = keyof typeof SECTION_TITLES;
+
+/** The sections of an activity a trainer set, and of one the learner started. */
+const ASSIGNED_SECTIONS: Section[] = [
+  "evidence",
+  "feedback",
+  "timesheet",
+  "signatures",
+];
+const SELF_STARTED_SECTIONS: Section[] = [
+  "evidence",
+  "feedback",
+  "visit",
+  "journal",
+  "signatures",
+];
 
 const NOT_SAVED =
   "The learning activity was not saved. Saving is not connected to a server yet.";
@@ -53,8 +76,10 @@ interface LearningActivityEditorProps {
 }
 
 /**
- * One learning activity: its overview, and four sections for the evidence,
- * the comments, the time spent and the signatures. A completed activity is
+ * One learning activity: its overview, and sections for the evidence, the
+ * comments, the time spent and the signatures. An activity the learner
+ * started themselves has its own overview, where they set the criteria, and
+ * a visit and a learning journal in place of the timesheet. A completed activity is
  * read-only, apart from sending comments.
  * TODO: nothing here is sent to a server yet. `handleSave` and `handleSend`
  * are where the activity and its comments should go to the API.
@@ -80,6 +105,25 @@ export function LearningActivityEditor({
     activity.signatories.filter((s) => s.isSigned).map((s) => s.id),
   );
   const [message, setMessage] = useState("");
+
+  const { selfStarted } = activity;
+  const [criteriaIds, setCriteriaIds] = useState(
+    selfStarted?.criteriaIds ?? [],
+  );
+  const [isCriteriaOpen, setIsCriteriaOpen] = useState(false);
+  const [visit, setVisit] = useState(selfStarted?.visit);
+  // The journal as last saved here, and a count that empties its form on "Cancel".
+  const [journal, setJournal] = useState<JournalDraft>(EMPTY_JOURNAL_DRAFT);
+  const [journalFormKey, setJournalFormKey] = useState(0);
+
+  // "Information & Options" lists only the sections this kind of activity has.
+  // The cast is for the type of the list, which names every section.
+  const sections = Object.fromEntries(
+    (selfStarted ? SELF_STARTED_SECTIONS : ASSIGNED_SECTIONS).map((key) => [
+      key,
+      SECTION_TITLES[key],
+    ]),
+  ) as Record<Section, string>;
 
   const isReadOnly = activity.isCompleted;
   // The learner's activities are listed on their "Evidence" page.
@@ -155,131 +199,154 @@ export function LearningActivityEditor({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-3">
-        <BackLink href={listHref} label="Back to learning activities" />
-        <h1 className="text-xl font-bold text-neutral-900">{activity.ref}</h1>
-      </div>
-
-      <Panel
-        title={isReadOnly ? "Learning Activity" : "Task Overview"}
-        afterTitle={
-          !isReadOnly && (
-            <p className="rounded bg-red-50 px-2 py-0.5 text-xs text-red-700">
-              This learning activity is assigned by your trainer so you can only
-              send feedback and comments
-            </p>
-          )
-        }
-        action={
-          activity.planId && (
-            <Link
-              href={getPlanPath(learnerId, activity.planId)}
-              className={smallButtonClass}
-            >
-              View Plan Of Activity/action
-              <ArrowRight className="size-3.5" aria-hidden="true" />
-            </Link>
-          )
-        }
-      >
-        <div className="space-y-4">
-          {activity.plannedAssessment && (
-            <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <DetailField label="Details of Planned Assessment">
-                {activity.plannedAssessment}
-              </DetailField>
-              <DetailField label="Learning Resources:">
-                {activity.resources.length === 0 ? (
-                  "None"
-                ) : (
-                  <ul className="space-y-1">
-                    {activity.resources.map((resource) => (
-                      <li key={resource.url}>
-                        <a
-                          href={resource.url}
-                          className="inline-flex items-center gap-1.5 text-neutral-900 underline underline-offset-2"
-                        >
-                          <FileText className="size-3.5" aria-hidden="true" />
-                          {resource.name}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </DetailField>
-            </dl>
-          )}
-
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-12">
-            <FilledField label="Title" className="lg:col-span-5">
-              <input
-                type="text"
-                value={title}
-                onChange={(event) => setTitle(event.target.value)}
-                readOnly={isReadOnly}
-                className={filledControlClass}
-              />
-            </FilledField>
-            <FilledField label="Primary Method:" className="lg:col-span-3">
-              <select
-                value={primaryMethod}
-                onChange={(event) => setPrimaryMethod(event.target.value)}
-                disabled={isReadOnly}
-                className={`${filledControlClass} disabled:opacity-100`}
-              >
-                {activity.methodOptions.map((method) => (
-                  <option key={method}>{method}</option>
-                ))}
-              </select>
-            </FilledField>
-            <FilledField label="Date" className="lg:col-span-2">
-              <input
-                type="date"
-                value={date}
-                onChange={(event) => setDate(event.target.value)}
-                readOnly={isReadOnly}
-                className={filledControlClass}
-              />
-            </FilledField>
-            <FilledField label="Reference" className="lg:col-span-2">
-              <input
-                type="text"
-                value={activity.ref}
-                readOnly
-                className={filledControlClass}
-              />
-            </FilledField>
-          </div>
-
-          <div className="rounded-lg border border-neutral-200 p-3">
-            <CheckboxGroup
-              legend="Secondary Methods"
-              options={activity.methodOptions}
-              selected={secondaryMethods}
-              // Without a change handler the boxes are shown read-only.
-              onChange={isReadOnly ? undefined : setSecondaryMethods}
-            />
-          </div>
-
-          <div className="rounded-lg border border-neutral-200 p-3">
-            <CriteriaSummary
-              criteria={activity.criteria}
-              tags={activity.criteriaTags}
-              href={getLearnerUnitPath(learnerId, activity.unitId)}
-            />
-          </div>
+      {selfStarted ? (
+        // The design gives this page no heading of its own above the panel.
+        <h1 className="sr-only">New learning activity {activity.ref}</h1>
+      ) : (
+        <div className="flex items-center gap-3">
+          <BackLink href={listHref} label="Back to learning activities" />
+          <h1 className="text-xl font-bold text-neutral-900">{activity.ref}</h1>
         </div>
-      </Panel>
+      )}
+
+      {selfStarted ? (
+        <SelfStartedOverview
+          basics={{ primaryMethod, date, title }}
+          onBasicsChange={(basics) => {
+            setPrimaryMethod(basics.primaryMethod);
+            setDate(basics.date);
+            setTitle(basics.title);
+          }}
+          methodOptions={activity.methodOptions}
+          criteriaGroups={groupSelectedCriteria(
+            selfStarted.criteriaTree,
+            criteriaIds,
+          )}
+          criteriaHref={getLearnerUnitPath(learnerId, activity.unitId)}
+          onSetCriteria={() => setIsCriteriaOpen(true)}
+        />
+      ) : (
+        <Panel
+          title={isReadOnly ? "Learning Activity" : "Task Overview"}
+          afterTitle={
+            !isReadOnly && (
+              <p className="rounded bg-red-50 px-2 py-0.5 text-xs text-red-700">
+                This learning activity is assigned by your trainer so you can
+                only send feedback and comments
+              </p>
+            )
+          }
+          action={
+            activity.planId && (
+              <Link
+                href={getPlanPath(learnerId, activity.planId)}
+                className={smallButtonClass}
+              >
+                View Plan Of Activity/action
+                <ArrowRight className="size-3.5" aria-hidden="true" />
+              </Link>
+            )
+          }
+        >
+          <div className="space-y-4">
+            {activity.plannedAssessment && (
+              <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <DetailField label="Details of Planned Assessment">
+                  {activity.plannedAssessment}
+                </DetailField>
+                <DetailField label="Learning Resources:">
+                  {activity.resources.length === 0 ? (
+                    "None"
+                  ) : (
+                    <ul className="space-y-1">
+                      {activity.resources.map((resource) => (
+                        <li key={resource.url}>
+                          <a
+                            href={resource.url}
+                            className="inline-flex items-center gap-1.5 text-neutral-900 underline underline-offset-2"
+                          >
+                            <FileText className="size-3.5" aria-hidden="true" />
+                            {resource.name}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </DetailField>
+              </dl>
+            )}
+
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-12">
+              <FilledField label="Title" className="lg:col-span-5">
+                <input
+                  type="text"
+                  value={title}
+                  onChange={(event) => setTitle(event.target.value)}
+                  readOnly={isReadOnly}
+                  className={filledControlClass}
+                />
+              </FilledField>
+              <FilledField label="Primary Method:" className="lg:col-span-3">
+                <select
+                  value={primaryMethod}
+                  onChange={(event) => setPrimaryMethod(event.target.value)}
+                  disabled={isReadOnly}
+                  className={`${filledControlClass} disabled:opacity-100`}
+                >
+                  {activity.methodOptions.map((method) => (
+                    <option key={method}>{method}</option>
+                  ))}
+                </select>
+              </FilledField>
+              <FilledField label="Date" className="lg:col-span-2">
+                <input
+                  type="date"
+                  value={date}
+                  onChange={(event) => setDate(event.target.value)}
+                  readOnly={isReadOnly}
+                  className={filledControlClass}
+                />
+              </FilledField>
+              <FilledField label="Reference" className="lg:col-span-2">
+                <input
+                  type="text"
+                  value={activity.ref}
+                  readOnly
+                  className={filledControlClass}
+                />
+              </FilledField>
+            </div>
+
+            <div className="rounded-lg border border-neutral-200 p-3">
+              <CheckboxGroup
+                legend="Secondary Methods"
+                options={activity.methodOptions}
+                selected={secondaryMethods}
+                // Without a change handler the boxes are shown read-only.
+                onChange={isReadOnly ? undefined : setSecondaryMethods}
+              />
+            </div>
+
+            <div className="rounded-lg border border-neutral-200 p-3">
+              <CriteriaSummary
+                criteria={activity.criteria}
+                tags={activity.criteriaTags}
+                href={getLearnerUnitPath(learnerId, activity.unitId)}
+              />
+            </div>
+          </div>
+        </Panel>
+      )}
 
       <div className="grid items-start gap-4 lg:grid-cols-[16rem_1fr]">
         <PlanSectionNav
           label="Sections of the learning activity"
-          sections={SECTIONS}
+          sections={sections}
           current={section}
           onSelect={selectSection}
         />
 
-        <Panel title={SECTIONS[section]}>
+        <Panel title={SECTION_TITLES[section]}>
           <div className="space-y-3">
             {section === "evidence" && (
               <>
@@ -295,7 +362,7 @@ export function LearningActivityEditor({
                   </div>
                 ) : (
                   <LongTextField
-                    label={SECTIONS.evidence}
+                    label={SECTION_TITLES.evidence}
                     hideLabel
                     name="evidence"
                     value={evidence}
@@ -332,12 +399,63 @@ export function LearningActivityEditor({
                   value={commentDraft}
                   onChange={setCommentDraft}
                 />
-                <PlanAttachments
-                  files={commentFiles}
-                  onChange={setCommentFiles}
-                  emptyText=""
-                />
+                {/* A comment on a new activity is saved with it, so it has no files of its own. */}
+                {!selfStarted && (
+                  <PlanAttachments
+                    files={commentFiles}
+                    onChange={setCommentFiles}
+                    emptyText=""
+                  />
+                )}
               </>
+            )}
+
+            {section === "visit" && selfStarted && visit && (
+              <div className="grid gap-3 sm:grid-cols-2">
+                <FilledField label="Visit Type:">
+                  <select
+                    value={visit.visitType}
+                    onChange={(event) =>
+                      setVisit({ ...visit, visitType: event.target.value })
+                    }
+                    className={filledControlClass}
+                  >
+                    {selfStarted.visitTypes.map((visitType) => (
+                      <option key={visitType}>{visitType}</option>
+                    ))}
+                  </select>
+                </FilledField>
+                <MinutesField
+                  label="Travel Time:"
+                  className=""
+                  value={visit.travelMinutes}
+                  onChange={(travelMinutes) =>
+                    setVisit({ ...visit, travelMinutes })
+                  }
+                />
+              </div>
+            )}
+
+            {section === "journal" && selfStarted && (
+              // The form keeps what is typed until "Save". Leaving the section
+              // before that goes back to what was last saved.
+              <JournalForm
+                key={journalFormKey}
+                initialDraft={journal}
+                {...selfStarted.journalOptions}
+                submitLabel="Save"
+                onSubmit={(draft) => {
+                  // TODO: save the journal with the activity through the API.
+                  setJournal(draft);
+                  setMessage(
+                    "The journal is kept on this page only. Saving is not connected to a server yet.",
+                  );
+                }}
+                onCancel={() => {
+                  setJournalFormKey(journalFormKey + 1);
+                  setMessage("");
+                }}
+              />
             )}
 
             {section === "timesheet" && (
@@ -426,7 +544,8 @@ export function LearningActivityEditor({
               <p role="status" className="mr-auto text-xs text-red-600">
                 {message}
               </p>
-              {section === "feedback" ? (
+              {section === "journal" ? null : section === "feedback" &&
+                !selfStarted ? (
                 <>
                   <button
                     type="button"
@@ -453,6 +572,19 @@ export function LearningActivityEditor({
           </div>
         </Panel>
       </div>
+
+      {selfStarted && isCriteriaOpen && (
+        <SetCriteriaDialog
+          tree={selfStarted.criteriaTree}
+          initial={{ criteriaIds, evidence }}
+          onSave={(choice) => {
+            // TODO: save the criteria with the activity through the API.
+            setCriteriaIds(choice.criteriaIds);
+            setEvidence(choice.evidence);
+          }}
+          onClose={() => setIsCriteriaOpen(false)}
+        />
+      )}
     </div>
   );
 }
@@ -461,12 +593,19 @@ interface MinutesFieldProps {
   label: string;
   value: string;
   onChange: (value: string) => void;
+  /** How many columns of the grid it sits in. The timesheet's grid is the default. */
+  className?: string;
 }
 
 /** A grey box for a whole number of minutes. */
-function MinutesField({ label, value, onChange }: MinutesFieldProps) {
+function MinutesField({
+  label,
+  value,
+  onChange,
+  className = "lg:col-span-2",
+}: MinutesFieldProps) {
   return (
-    <FilledField label={label} className="lg:col-span-2">
+    <FilledField label={label} className={className}>
       <span className="mt-1 flex items-center gap-2 text-sm text-neutral-900">
         <input
           type="number"

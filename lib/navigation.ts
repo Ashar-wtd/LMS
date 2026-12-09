@@ -15,16 +15,24 @@ export function isNavItemActive(item: NavItem, pathname: string): boolean {
   return isWithin(item, pathname) || findSubPage(item, pathname) !== undefined;
 }
 
-/** Breadcrumb labels for the current path, e.g. ["Dashboards", "Dashboard"]. */
-export function getBreadcrumbs(items: NavItem[], pathname: string): string[] {
+/**
+ * Breadcrumb labels for the current path, e.g. ["Dashboards", "Dashboard"].
+ * `userName` is the crumb used by sub-pages that sit under the user's name.
+ */
+export function getBreadcrumbs(
+  items: NavItem[],
+  pathname: string,
+  userName: string,
+): string[] {
   const active = items.find((item) => isNavItemActive(item, pathname));
   if (!active) return [];
 
-  const current =
-    findSubPage(active, pathname)?.label ??
-    active.breadcrumbLabel ??
-    active.label;
-  return active.breadcrumbParent
-    ? [active.breadcrumbParent, current]
-    : [current];
+  const subPage = findSubPage(active, pathname);
+  const parent = subPage?.parentIsUser ? userName : subPage?.parent;
+
+  return [
+    active.breadcrumbParent,
+    parent,
+    subPage?.label ?? active.breadcrumbLabel ?? active.label,
+  ].filter((label) => label !== undefined);
 }

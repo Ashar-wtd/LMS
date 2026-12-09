@@ -33,6 +33,13 @@ export interface NavItem {
 export interface NavLink {
   label: string;
   href: string;
+  /**
+   * For a sub-page: a breadcrumb shown before its own, such as "Scorecard" in
+   * "Dashboards / Scorecard / Create new scorecard".
+   */
+  parent?: string;
+  /** For a sub-page: show the signed-in user's name as that breadcrumb. */
+  parentIsUser?: boolean;
 }
 
 export interface UserMenuItem {

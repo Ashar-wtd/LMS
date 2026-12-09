@@ -1,9 +1,12 @@
 import {
+  EVIDENCE_FILES_PAGE,
   getLearnerPath,
+  LEARNER_CALENDAR_PATH,
   LEARNER_PORTAL_PATH,
   LEARNING_JOURNALS_PATH,
   OWN_EVIDENCE_PATH,
   OWN_PORTFOLIO_ID,
+  SUPPORTED_FILE_TYPES_PAGE,
 } from "@/config/learner-portfolio";
 import type { NavItem, PortalLinks, UserMenuItem } from "@/types/navigation";
 
@@ -24,8 +27,8 @@ export const LEARNER_PORTAL_LINKS: PortalLinks = {
   messages: page("messages"),
 };
 
-// TODO: the Help Centre, the pages of the user menu and a few links inside
-// the dashboard are not built for the learner yet. They 404 until designed.
+// TODO: the Help Centre and most pages of the user menu are not built for the
+// learner yet. They 404 until designed.
 export const LEARNER_NAV_ITEMS: NavItem[] = [
   {
     label: "Dashboard",
@@ -38,9 +41,45 @@ export const LEARNER_NAV_ITEMS: NavItem[] = [
       { label: "Dashboard", href: page("progress") },
       { label: "Dashboard", href: page("forms") },
       { label: "Plan Of Activity/action", href: page("plan-of-activity") },
-      { label: "Learning Activities", href: page("learning-activities") },
       { label: "Progress Review Details", href: page("progress-reviews") },
       { label: "Unit", href: page("learning-aim/units") },
+      // Pages opened from the dashboard, shown under the learner's name.
+      { label: "Calendar", href: LEARNER_CALENDAR_PATH, parentIsUser: true },
+      { label: "Activity Log", href: page("activity"), parentIsUser: true },
+      {
+        label: "Learning Activity Evidence",
+        href: page(EVIDENCE_FILES_PAGE),
+        parentIsUser: true,
+      },
+      { label: "Visits", href: page("visits"), parentIsUser: true },
+      {
+        label: "Download Portfolio",
+        href: page("download-portfolio"),
+        parentIsUser: true,
+      },
+      // Listed before the witnesses page, which its address starts with.
+      {
+        label: "Create Expert/ Witnesses",
+        href: page("witnesses/new"),
+        parentIsUser: true,
+      },
+      {
+        label: "Expert/ Witnesses",
+        href: page("witnesses"),
+        parentIsUser: true,
+      },
+      { label: "Showcase", href: page("showcase"), parentIsUser: true },
+      { label: "Gap Analysis", href: page("gap-analysis"), parentIsUser: true },
+      {
+        label: "Learning Journey",
+        href: page("learning-journey"),
+        parentIsUser: true,
+      },
+      {
+        label: "Supported file format",
+        href: page(SUPPORTED_FILE_TYPES_PAGE),
+        parentIsUser: true,
+      },
     ],
   },
   {
@@ -57,6 +96,10 @@ export const LEARNER_NAV_ITEMS: NavItem[] = [
     href: OWN_EVIDENCE_PATH,
     icon: "evidence",
     breadcrumbParent: "Dashboards",
+    // The learning activities are listed on this page, so their own pages belong to it.
+    subPages: [
+      { label: "Learning Activities", href: page("learning-activities") },
+    ],
   },
   {
     label: "Learning Journals",
@@ -70,6 +113,13 @@ export const LEARNER_NAV_ITEMS: NavItem[] = [
     href: page("scorecards"),
     icon: "scorecard",
     breadcrumbParent: "Dashboards",
+    subPages: [
+      {
+        label: "Create new scorecard",
+        href: page("scorecards/new"),
+        parent: "Scorecard",
+      },
+    ],
   },
   {
     label: "Courses",

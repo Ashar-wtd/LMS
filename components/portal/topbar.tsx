@@ -44,7 +44,7 @@ export function Topbar({
         </button>
         {/* Breadcrumbs depend on the URL. See the note in sidebar.tsx. */}
         <Suspense fallback={null}>
-          <CurrentBreadcrumbs navItems={navItems} />
+          <CurrentBreadcrumbs navItems={navItems} userName={user.name} />
         </Suspense>
       </div>
 

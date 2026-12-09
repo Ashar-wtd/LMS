@@ -30,6 +30,8 @@ interface EvidenceManagerProps {
   /** Folders and items to start with. Changes made here stay in the browser. */
   initialFolders: EvidenceFolder[];
   initialItems: EvidenceItem[];
+  /** Address of the page that lists every file type that can be uploaded. */
+  fileTypesHref: string;
 }
 
 /**
@@ -40,6 +42,7 @@ interface EvidenceManagerProps {
 export function EvidenceManager({
   initialFolders,
   initialItems,
+  fileTypesHref,
 }: EvidenceManagerProps) {
   const [folders, setFolders] = useState(initialFolders);
   const [items, setItems] = useState(initialItems);
@@ -182,7 +185,7 @@ export function EvidenceManager({
             </button>
           </div>
         }
-        action={<SupportedFileTypes />}
+        action={<SupportedFileTypes href={fileTypesHref} />}
       >
         <FileDropzone onFiles={handleUpload} />
       </Panel>

@@ -1,23 +1,9 @@
+import { FULL_MONTH_NAMES } from "@/lib/calendar";
 import type {
   ChatMessage,
   Conversation,
   ConversationTab,
 } from "@/types/messages";
-
-const MONTHS = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
 
 /** Conversations on the chosen tab whose name contains the search text. */
 export function filterConversations(
@@ -49,7 +35,7 @@ export function formatTime(iso: string): string {
 /** Day label for a date divider: "2025-04-25" becomes "25 April". */
 export function formatDayLabel(isoDate: string): string {
   const [, month, day] = isoDate.split("-").map(Number);
-  return `${day} ${MONTHS[month - 1]}`;
+  return `${day} ${FULL_MONTH_NAMES[month - 1]}`;
 }
 
 /** Messages split into days, oldest first, for showing a divider per day. */

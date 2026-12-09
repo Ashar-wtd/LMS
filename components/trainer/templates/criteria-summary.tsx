@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { formatCriterion } from "@/lib/criteria-tree";
 import type { Criterion } from "@/types/templates";
 
 interface CriteriaSummaryProps {
@@ -47,10 +48,10 @@ export function CriteriaSummary({
             <li key={criterion.id}>
               {href ? (
                 <Link href={href} className="text-blue-600 hover:underline">
-                  [{criterion.code}] {criterion.text}
+                  {formatCriterion(criterion)}
                 </Link>
               ) : (
-                `[${criterion.code}] ${criterion.text}`
+                formatCriterion(criterion)
               )}
             </li>
           ))}

@@ -1,4 +1,9 @@
-import type { CriteriaNode } from "@/types/templates";
+import type { CriteriaNode, Criterion } from "@/types/templates";
+
+/** "[1.1b] Create proposals", or just the text when the code is already part of it. */
+export function formatCriterion({ code, text }: Criterion): string {
+  return code ? `[${code}] ${text}` : text;
+}
 
 /** True for a criterion, which can be ticked. Branches have `children`. */
 export function isCriterion(node: CriteriaNode): boolean {
@@ -28,6 +33,23 @@ export function getFirstPathIds(nodes: CriteriaNode[]): string[] {
     if (leadsToCriterion) return [node.id, ...getFirstPathIds(node.children)];
   }
   return [];
+}
+
+/** Ids of the branches that lead down to any of the given criteria, so those start in view. */
+export function getPathIdsTo(
+  nodes: CriteriaNode[],
+  criteriaIds: string[],
+): string[] {
+  return nodes.flatMap((node) => {
+    const children = node.children;
+    if (!children) return [];
+
+    const below = getPathIdsTo(children, criteriaIds);
+    const holdsOne = children.some(
+      (child) => isCriterion(child) && criteriaIds.includes(child.id),
+    );
+    return holdsOne || below.length > 0 ? [node.id, ...below] : [];
+  });
 }
 
 /** Adds the id to the list, or removes it when it is already there. */
@@ -75,4 +97,39 @@ export function findNodes(
     ...(ids.includes(node.id) ? [node] : []),
     ...findNodes(node.children ?? [], ids),
   ]);
+}
+
+/** The ticked criteria under one outcome, with the names that lead to it. */
+export interface CriteriaGroup {
+  /** Id of the outcome the criteria sit under. */
+  id: string;
+  /** The unit and the outcome, e.g. ["[Unit 01] Skills", "[1] IT"]. */
+  tags: string[];
+  criteria: CriteriaNode[];
+}
+
+/**
+ * The ticked criteria, grouped by the outcome they sit directly under. Each
+ * group is tagged with the branches that lead to it, leaving out the learning
+ * aim at the top.
+ */
+export function groupSelectedCriteria(
+  nodes: CriteriaNode[],
+  selectedIds: string[],
+  trail: string[] = [],
+): CriteriaGroup[] {
+  return nodes.flatMap((node) => {
+    const children = node.children;
+    if (!children) return [];
+
+    const ticked = children.filter(
+      (child) => isCriterion(child) && selectedIds.includes(child.id),
+    );
+    const here = [...trail, node.label];
+    const deeper = groupSelectedCriteria(children, selectedIds, here);
+
+    return ticked.length > 0
+      ? [{ id: node.id, tags: here.slice(1), criteria: ticked }, ...deeper]
+      : deeper;
+  });
 }

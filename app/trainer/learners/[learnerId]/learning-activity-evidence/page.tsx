@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { EvidenceManager } from "@/components/trainer/evidence/evidence-manager";
-import { BackLink } from "@/components/ui/back-link";
-import { getLearnerPath } from "@/config/learner-portfolio";
-import { getLearnerEvidence } from "@/lib/mock/evidence";
+import { EvidenceView } from "@/components/trainer/evidence/evidence-view";
 
 export const metadata: Metadata = {
   title: "Learning Activity Evidence",
@@ -28,21 +25,5 @@ export default function LearningActivityEvidencePage({
 
 async function Evidence({ params }: LearningActivityEvidencePageProps) {
   const { learnerId } = await params;
-  const { folders, items } = await getLearnerEvidence(learnerId);
-
-  return (
-    <div className="space-y-4">
-      <div className="flex items-center gap-3">
-        <BackLink
-          href={getLearnerPath(learnerId)}
-          label="Back to learner portfolio"
-        />
-        <h1 className="text-xl font-bold text-neutral-900">
-          Learning Activity Evidence
-        </h1>
-      </div>
-
-      <EvidenceManager initialFolders={folders} initialItems={items} />
-    </div>
-  );
+  return <EvidenceView learnerId={learnerId} />;
 }

@@ -12,6 +12,7 @@ import { InlineSelect } from "@/components/ui/inline-select";
 import { LongTextField } from "@/components/ui/long-text-field";
 import { MultiSelectMenu } from "@/components/ui/multi-select-menu";
 import { JOURNAL_PRIVACY_LABELS, REFLECTION_HELP } from "@/config/journals";
+import { formatCriterion } from "@/lib/criteria-tree";
 import { getJournalError } from "@/lib/journals";
 import type {
   JournalActivity,
@@ -243,9 +244,9 @@ export function JournalForm({
           <MultiSelectMenu
             label="Criteria"
             align="left"
-            options={criteria.map(({ id, code, text }) => ({
-              value: id,
-              label: `[${code}] ${text}`,
+            options={criteria.map((criterion) => ({
+              value: criterion.id,
+              label: formatCriterion(criterion),
             }))}
             selected={draft.criteriaIds}
             onChange={(criteriaIds) => update({ criteriaIds })}
