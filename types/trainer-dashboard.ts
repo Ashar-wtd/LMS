@@ -17,6 +17,14 @@ export interface TargetBreakdown {
   ahead: number;
 }
 
+/** How many things are due, by how soon. Used by the pie charts of due work. */
+export interface DueBandCounts {
+  overdue: number;
+  next7Days: number;
+  days7To14: number;
+  days14To28: number;
+}
+
 export interface TrainerDashboardData {
   /** Range selected on the calendar card when the page loads. */
   visitRange: DateRange | null;
@@ -39,12 +47,7 @@ export interface TrainerDashboardData {
     weeks1To2: number;
     learningBreak: number;
   };
-  progressReviewsDue: {
-    overdue: number;
-    next7Days: number;
-    days7To14: number;
-    days14To28: number;
-  };
+  progressReviewsDue: DueBandCounts;
   tasksDue: {
     immediately: number;
     thisWeek: number;

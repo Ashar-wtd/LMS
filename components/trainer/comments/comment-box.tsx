@@ -16,6 +16,14 @@ interface CommentBoxProps {
   trainerName: string;
   /** The learner, who the new comments are to. */
   learnerName: string;
+  sender: {
+  name: string;
+  role: string;
+};
+  recipient: {
+  name: string;
+  role: string;
+};
 }
 
 /**

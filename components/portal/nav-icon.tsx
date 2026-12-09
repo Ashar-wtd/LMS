@@ -10,6 +10,7 @@ import {
   MessageCircle,
   NotebookText,
   Target,
+  TextSearch,
   TrendingUp,
   type LucideIcon,
   type LucideProps,
@@ -29,6 +30,7 @@ const ICONS: Record<NavIconName, LucideIcon> = {
   scorecard: Target,
   classroom: GraduationCap,
   progress: TrendingUp,
+  sampling: TextSearch,
 };
 
 interface NavIconProps extends LucideProps {

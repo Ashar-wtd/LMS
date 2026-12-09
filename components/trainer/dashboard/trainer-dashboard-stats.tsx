@@ -1,14 +1,15 @@
-import { ChartLegend } from "@/components/charts/chart-legend";
-import { HorizontalBarChart } from "@/components/charts/horizontal-bar-chart";
-import { ProgressGauge } from "@/components/charts/progress-gauge";
 import type { ChartDatum } from "@/components/charts/types";
 import { CalendarCard } from "@/components/trainer/dashboard/calendar-card";
 import { LearnersDueTable } from "@/components/trainer/dashboard/learners-due-table";
 import { PieStatCard } from "@/components/trainer/dashboard/pie-stat-card";
+import {
+  IqaActionCard,
+  toDueBandChartData,
+  VisitGaugeCards,
+} from "@/components/trainer/dashboard/shared-cards";
 import { StatCard } from "@/components/trainer/dashboard/stat-card";
 import { TaskDueCard } from "@/components/trainer/dashboard/task-due-card";
 import { CHART_COLORS } from "@/config/chart-colors";
-import { getProgressColor, PROGRESS_BANDS } from "@/lib/progress-status";
 import type {
   TargetBreakdown,
   TrainerDashboardData,
@@ -39,25 +40,6 @@ function toTargetChartData(breakdown: TargetBreakdown): ChartDatum[] {
 }
 
 export function TrainerDashboardStats({ data }: TrainerDashboardStatsProps) {
-  const visitGauges = [
-    {
-      title: "Completed visit in last 30 Days",
-      value: data.completedVisitsProgress,
-    },
-    {
-      title: "Planned visit in next 30 Days",
-      value: data.plannedVisitsProgress,
-    },
-  ];
-
-  const iqaActions: ChartDatum[] = [
-    {
-      label: "IQA action required",
-      value: data.iqaActionsRequired,
-      color: CHART_COLORS.green,
-    },
-  ];
-
   const lastLoggedIn: ChartDatum[] = [
     {
       label: "Over 30 days",
@@ -104,55 +86,16 @@ export function TrainerDashboardStats({ data }: TrainerDashboardStatsProps) {
     },
   ];
 
-  const progressReviewsDue: ChartDatum[] = [
-    {
-      label: "Overdue",
-      value: data.progressReviewsDue.overdue,
-      color: CHART_COLORS.orange,
-    },
-    {
-      label: "Due in next 7 Days",
-      value: data.progressReviewsDue.next7Days,
-      color: CHART_COLORS.peach,
-    },
-    {
-      label: "Due between 7-14 days",
-      value: data.progressReviewsDue.days7To14,
-      color: CHART_COLORS.yellow,
-    },
-    {
-      label: "Due between 14-28 days",
-      value: data.progressReviewsDue.days14To28,
-      color: CHART_COLORS.green,
-    },
-  ];
-
   return (
     <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
       <CalendarCard range={data.visitRange} />
 
-      {visitGauges.map((gauge) => (
-        <StatCard key={gauge.title} kicker="Statistics" title={gauge.title}>
-          <ProgressGauge
-            label={gauge.title}
-            value={gauge.value}
-            color={getProgressColor(gauge.value)}
-            className="mx-auto size-44"
-          />
-          <div className="mt-5">
-            <ChartLegend items={[...PROGRESS_BANDS]} centered />
-          </div>
-        </StatCard>
-      ))}
+      <VisitGaugeCards
+        completed={data.completedVisitsProgress}
+        planned={data.plannedVisitsProgress}
+      />
 
-      <StatCard kicker="Statistics" title="IQA Action">
-        <div className="flex flex-1 flex-col justify-center">
-          <HorizontalBarChart label="IQA action" data={iqaActions} hideLabels />
-        </div>
-        <div className="mt-5">
-          <ChartLegend items={iqaActions} />
-        </div>
-      </StatCard>
+      <IqaActionCard count={data.iqaActionsRequired} />
 
       <StatCard kicker="Date" title="Learners Due to Complete next 90 days">
         <LearnersDueTable learners={data.learnersDueToComplete} />
@@ -190,7 +133,7 @@ export function TrainerDashboardStats({ data }: TrainerDashboardStatsProps) {
       <PieStatCard
         title="Progress review due"
         label="Progress reviews due"
-        data={progressReviewsDue}
+        data={toDueBandChartData(data.progressReviewsDue)}
       />
 
       <TaskDueCard counts={data.tasksDue} />

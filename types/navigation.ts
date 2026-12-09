@@ -11,7 +11,8 @@ export type NavIconName =
   | "journals"
   | "scorecard"
   | "classroom"
-  | "progress";
+  | "progress"
+  | "sampling";
 
 export interface NavItem {
   label: string;

@@ -2,13 +2,18 @@ import type { LearnerDueToComplete } from "@/types/trainer-dashboard";
 
 interface LearnersDueTableProps {
   learners: LearnerDueToComplete[];
+  /** Shown in the table when there are no rows. */
+  emptyText?: string;
 }
 
 function formatDays(days: number): string {
   return `${days} ${Math.abs(days) === 1 ? "Day" : "Days"}`;
 }
 
-export function LearnersDueTable({ learners }: LearnersDueTableProps) {
+export function LearnersDueTable({
+  learners,
+  emptyText = "No learners are due in the next 90 days.",
+}: LearnersDueTableProps) {
   const cellClass = "border border-neutral-200 px-3 py-2.5 text-center";
 
   return (
@@ -28,7 +33,7 @@ export function LearnersDueTable({ learners }: LearnersDueTableProps) {
           {learners.length === 0 && (
             <tr>
               <td colSpan={2} className={`${cellClass} text-neutral-500`}>
-                No learners are due in the next 90 days.
+                {emptyText}
               </td>
             </tr>
           )}

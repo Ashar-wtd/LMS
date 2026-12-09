@@ -15,3 +15,11 @@ export async function getCurrentUser(): Promise<PortalUser> {
 export async function getCurrentLearner(): Promise<PortalUser> {
   return { name: "John Doe", role: "Learner" };
 }
+
+/**
+ * Placeholder Internal Quality Assurer from the design, for the IQA portal.
+ * TODO: replace with the signed-in user from your auth/session layer.
+ */
+export async function getCurrentIqa(): Promise<PortalUser> {
+  return { name: "Joe Arther", role: "IQA" };
+}
