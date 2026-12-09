@@ -2,7 +2,11 @@
 
 import { useMemo, useState } from "react";
 import { TaskFiltersBar } from "@/components/trainer/tasks/task-filters";
-import { TaskTable } from "@/components/trainer/tasks/task-table";
+import {
+  taskActionClass,
+  TaskTable,
+} from "@/components/trainer/tasks/task-table";
+import { TRAINER_PORTAL_LINKS } from "@/config/trainer-nav";
 import {
   countOutstandingTasks,
   EMPTY_TASK_FILTERS,
@@ -64,8 +68,26 @@ export function TaskBoard({ tasks, cohorts }: TaskBoardProps) {
 
       <TaskTable
         tasks={visibleTasks}
-        onReassign={handleReassign}
-        onHide={handleHide}
+        tasksHref={TRAINER_PORTAL_LINKS.tasks}
+        renderActions={(task) => (
+          <>
+            <button
+              type="button"
+              onClick={handleReassign}
+              className={taskActionClass}
+            >
+              Reassign task
+            </button>
+            <button
+              type="button"
+              onClick={() => handleHide(task)}
+              aria-label={`Hide task: ${task.title}`}
+              className={taskActionClass}
+            >
+              Hide
+            </button>
+          </>
+        )}
       />
     </div>
   );

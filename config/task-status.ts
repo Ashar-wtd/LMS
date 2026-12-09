@@ -18,6 +18,11 @@ export const TASK_STATUSES: Record<TaskStatus, TaskStatusStyle> = {
   },
   complete: { label: "Complete", tone: "success", textClass: "text-green-600" },
   pending: { label: "Pending", tone: "info", textClass: "text-sky-600" },
+  approved: {
+    label: "Approved",
+    tone: "warning",
+    textClass: "text-amber-600",
+  },
   overdue: { label: "Overdue", tone: "danger", textClass: "text-red-600" },
   rejected: {
     label: "Rejected",

@@ -4,7 +4,11 @@ import Link from "next/link";
 import { useState } from "react";
 import { BookOpen } from "lucide-react";
 import { InlineSelect } from "@/components/ui/inline-select";
-import { getProgressDetailPath } from "@/config/learner-portfolio";
+import { ProgressBar } from "@/components/ui/progress-bar";
+import {
+  getProgressDetailPath,
+  isOwnPortfolio,
+} from "@/config/learner-portfolio";
 import type { ProgressOverview, UnitProgressCard } from "@/types/progress";
 
 interface ProgressOverviewBoardProps {
@@ -71,7 +75,8 @@ export function ProgressOverviewBoard({
               href={getProgressDetailPath(learnerId, cards[0].unitId)}
               className="text-xs text-blue-600 underline underline-offset-2"
             >
-              View Details
+              {/* The two designs word this link differently. */}
+              {isOwnPortfolio(learnerId) ? "View more" : "View Details"}
             </Link>
           )}
         </div>
@@ -158,25 +163,9 @@ function ProgressCard({
           <dd className="mt-1 text-sm font-semibold">{actual}%</dd>
         </div>
         <div>
-          <dt id={`${card.unitId}-progress`}>Unit Progress</dt>
+          <dt>Unit Progress</dt>
           <dd className="mt-1">
-            <div
-              role="meter"
-              aria-labelledby={`${card.unitId}-progress`}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={unitProgress}
-              aria-valuetext={`${unitProgress}%`}
-              className="relative h-5 max-w-40 overflow-hidden rounded bg-neutral-200"
-            >
-              <div
-                className="h-full rounded bg-indigo-200"
-                style={{ width: `${unitProgress}%` }}
-              />
-              <span className="absolute inset-0 flex items-center justify-center text-xs font-semibold">
-                {unitProgress}%
-              </span>
-            </div>
+            <ProgressBar label="Unit Progress" hideLabel value={unitProgress} />
           </dd>
         </div>
       </dl>

@@ -1,5 +1,5 @@
 export type TaskStatus =
-  "in-progress" | "complete" | "pending" | "overdue" | "rejected";
+  "in-progress" | "complete" | "pending" | "approved" | "overdue" | "rejected";
 
 /** A task set for a learner. Dates are ISO strings, "YYYY-MM-DDTHH:mm". */
 export interface TrainerTask {

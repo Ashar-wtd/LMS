@@ -38,8 +38,14 @@ const ALL_DATES: TimesheetDateRange = { dateFrom: "", dateTo: "" };
 
 interface TimesheetManagerProps {
   timesheet: LearnerTimesheet;
-  /** Where the back arrow goes: the learner's portfolio. */
+  /** Where the back arrow goes, and what it is called for screen readers. */
   backHref: string;
+  backLabel: string;
+  /**
+   * Whether the programme's off-the-job figures can be edited and entries
+   * added here. A trainer can. A learner adds time through their journals.
+   */
+  canManage?: boolean;
 }
 
 /**
@@ -51,6 +57,8 @@ interface TimesheetManagerProps {
 export function TimesheetManager({
   timesheet,
   backHref,
+  backLabel,
+  canManage = true,
 }: TimesheetManagerProps) {
   const [plan, setPlan] = useState(timesheet.offTheJob);
   const [entries, setEntries] = useState(timesheet.entries);
@@ -121,7 +129,7 @@ export function TimesheetManager({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <BackLink href={backHref} label="Back to learner portfolio" />
+          <BackLink href={backHref} label={backLabel} />
           <h1 className="text-xl font-bold text-neutral-900">Timesheets</h1>
         </div>
         <button
@@ -146,7 +154,9 @@ export function TimesheetManager({
         actualMinutes={actuals.minutes}
         lastActivityDate={actuals.lastActivityDate}
         // TODO: save the three figures through the API.
-        onSave={(changes) => setPlan({ ...plan, ...changes })}
+        onSave={
+          canManage ? (changes) => setPlan({ ...plan, ...changes }) : undefined
+        }
       />
 
       <Panel title="Timesheets">
@@ -185,14 +195,16 @@ export function TimesheetManager({
                 label: String(size),
               }))}
             />
-            <button
-              type="button"
-              onClick={openNewEntry}
-              className={smallButtonClass}
-            >
-              Create timesheet entry
-              <Plus className="size-3.5" aria-hidden="true" />
-            </button>
+            {canManage && (
+              <button
+                type="button"
+                onClick={openNewEntry}
+                className={smallButtonClass}
+              >
+                Create timesheet entry
+                <Plus className="size-3.5" aria-hidden="true" />
+              </button>
+            )}
           </div>
         }
       >

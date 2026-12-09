@@ -5,10 +5,12 @@ import { CommentBox } from "@/components/trainer/comments/comment-box";
 import { smallButtonClass } from "@/components/ui/button-styles";
 import { DetailField } from "@/components/ui/detail-field";
 import { Panel } from "@/components/ui/panel";
+import { ProgressBar } from "@/components/ui/progress-bar";
 import { SignatureField } from "@/components/ui/signature-field";
 import {
   getLearnerUnitPath,
   getLearningActivityPath,
+  isOwnPortfolio,
 } from "@/config/learner-portfolio";
 import { formatOptionalDate, formatShortDate } from "@/lib/format";
 import type { ProgressReviewDetail } from "@/types/progress-reviews";
@@ -22,13 +24,21 @@ interface ReviewDetailsProps {
 
 /**
  * "Progress Review Details": a signed review. Everything is read-only apart
- * from the comments, where the trainer can still write to the learner.
+ * from the comments, where the trainer and the learner can still write to
+ * each other.
  */
 export function ReviewDetails({
   learnerId,
   review,
   cancelHref,
 }: ReviewDetailsProps) {
+  const trainer = { name: review.trainerName, role: "Trainer" };
+  const learner = { name: review.learnerName, role: "Learner" };
+  // Whoever is signed in writes to the other one.
+  const [sender, recipient] = isOwnPortfolio(learnerId)
+    ? [learner, trainer]
+    : [trainer, learner];
+
   return (
     <Panel
       title="Progress Review"
@@ -87,7 +97,13 @@ export function ReviewDetails({
                         {formatShortDate(unit.plannedEndDate)}
                       </span>
                     </p>
-                    <UnitProgress value={unit.progressPercent} />
+                    <div className="w-28">
+                      <ProgressBar
+                        label="Progress"
+                        value={unit.progressPercent}
+                        track="white"
+                      />
+                    </div>
                   </div>
                 </li>
               ))}
@@ -145,8 +161,8 @@ export function ReviewDetails({
         <Section title="Feedback & Comments">
           <CommentBox
             comments={review.comments}
-            trainerName={review.trainerName}
-            learnerName={review.learnerName}
+            sender={sender}
+            recipient={recipient}
           />
         </Section>
 
@@ -180,33 +196,5 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
       <h2 className="text-sm font-semibold text-neutral-900">{title}</h2>
       <div className="mt-2">{children}</div>
     </section>
-  );
-}
-
-/** "Progress" above a bar with the percentage printed on it. The track is white, to show on the grey card. */
-function UnitProgress({ value }: { value: number }) {
-  const percent = Math.min(100, Math.max(0, Math.round(value)));
-
-  return (
-    <div className="text-xs text-neutral-700">
-      Progress
-      <div
-        role="meter"
-        aria-label="Progress"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={percent}
-        aria-valuetext={`${percent}%`}
-        className="relative mt-1 h-5 w-28 overflow-hidden rounded-md bg-white"
-      >
-        <div
-          className="h-full rounded-md bg-indigo-200"
-          style={{ width: `${percent}%` }}
-        />
-        <span className="absolute inset-0 flex items-center justify-center text-xs font-semibold text-neutral-900">
-          {percent}%
-        </span>
-      </div>
-    </div>
   );
 }

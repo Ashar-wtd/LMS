@@ -15,6 +15,8 @@ interface MultiSelectMenuProps {
   /** The values that are ticked. */
   selected: string[];
   onChange: (selected: string[]) => void;
+  /** Which edge of the button the list lines up with. */
+  align?: "left" | "right";
 }
 
 /**
@@ -27,6 +29,7 @@ export function MultiSelectMenu({
   options,
   selected,
   onChange,
+  align = "right",
 }: MultiSelectMenuProps) {
   const listId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -80,7 +83,9 @@ export function MultiSelectMenu({
       {isOpen && (
         <ul
           id={listId}
-          className="absolute right-0 z-20 mt-1 min-w-40 rounded-md border border-neutral-200 bg-white p-1 shadow-md"
+          className={`absolute z-20 mt-1 min-w-40 rounded-md border border-neutral-200 bg-white p-1 shadow-md ${
+            align === "left" ? "left-0" : "right-0"
+          }`}
         >
           {options.map((option) => (
             <li key={option.value}>

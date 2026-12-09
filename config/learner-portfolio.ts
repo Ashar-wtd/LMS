@@ -14,6 +14,10 @@ export const LEARNER_PORTAL_PATH = "/learner";
  */
 export const OWN_PORTFOLIO_ID = "me";
 
+/** Pages that only the learner's portal has. */
+export const LEARNING_JOURNALS_PATH = `${LEARNER_PORTAL_PATH}/learning-journals`;
+export const OWN_EVIDENCE_PATH = `${LEARNER_PORTAL_PATH}/evidence`;
+
 /** True in the learner's own portal, false when a trainer looks at a learner. */
 export function isOwnPortfolio(learnerId: string): boolean {
   return learnerId === OWN_PORTFOLIO_ID;

@@ -22,9 +22,9 @@ import { SignatureField } from "@/components/ui/signature-field";
 import {
   getLearnerUnitPath,
   getLearningActivityPath,
-  getPanelPath,
   getPlanPath,
   isOwnPortfolio,
+  OWN_EVIDENCE_PATH,
 } from "@/config/learner-portfolio";
 import { getLocalIsoNow } from "@/lib/date";
 import type {
@@ -82,11 +82,10 @@ export function LearningActivityEditor({
   const [message, setMessage] = useState("");
 
   const isReadOnly = activity.isCompleted;
-  // The learner has no page listing their activities. They come from, and go
-  // back to, the pop-up on their dashboard.
+  // The learner's activities are listed on their "Evidence" page.
   const isOwn = isOwnPortfolio(learnerId);
   const listHref = isOwn
-    ? getPanelPath(learnerId, "learningActivities")
+    ? OWN_EVIDENCE_PATH
     : getLearningActivityPath(learnerId);
   const trainer = { name: activity.trainerName, role: "Trainer" };
   const learner = { name: activity.learnerName, role: "Learner" };

@@ -68,6 +68,18 @@ export async function getLearnerTasks(
 }
 
 /**
+ * The signed-in learner's own tasks. Sample copied from the design: the
+ * trainer's sample, with the fourth task approved instead of overdue.
+ * TODO: replace with a call to the tasks API for the signed-in learner.
+ */
+export async function getOwnTasks(): Promise<TrainerTask[]> {
+  const tasks = await getTrainerTasks();
+  return tasks.map((task) =>
+    task.status === "overdue" ? { ...task, status: "approved" } : task,
+  );
+}
+
+/**
  * Sample entries for the top bar's task menu, copied from the design.
  * TODO: replace with a call to the tasks API.
  */

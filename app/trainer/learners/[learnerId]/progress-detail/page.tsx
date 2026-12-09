@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ProgressOverviewBoard } from "@/components/trainer/progress/progress-overview";
-import { getLearnerPortfolio } from "@/lib/mock/learner-portfolio";
-import { getProgressOverview } from "@/lib/mock/progress";
+import { ProgressOverviewView } from "@/components/trainer/progress/progress-overview-view";
 
 export const metadata: Metadata = {
   title: "Progress",
@@ -26,17 +23,5 @@ export default function ProgressDetailPage({ params }: PageProps) {
 
 async function Content({ params }: PageProps) {
   const { learnerId } = await params;
-  const [portfolio, overview] = await Promise.all([
-    getLearnerPortfolio(learnerId),
-    getProgressOverview(learnerId),
-  ]);
-  if (!portfolio) notFound();
-
-  return (
-    <ProgressOverviewBoard
-      learnerId={learnerId}
-      overallPercent={portfolio.progressPercent}
-      overview={overview}
-    />
-  );
+  return <ProgressOverviewView learnerId={learnerId} />;
 }

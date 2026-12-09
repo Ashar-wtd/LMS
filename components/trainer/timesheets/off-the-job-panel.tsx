@@ -22,10 +22,11 @@ interface OffTheJobPanelProps {
   /** Off-the-job minutes recorded so far, and the day of the latest entry. */
   actualMinutes: number;
   lastActivityDate: string | null;
-  onSave: (changes: EditableOffTheJobPlan) => void;
+  /** Saves the edited figures. Leave out to show the figures without "Edit". */
+  onSave?: (changes: EditableOffTheJobPlan) => void;
 }
 
-/** "Off The Job": the programme's figures as tiles, and three boxes to edit them. */
+/** "Off The Job": the programme's figures as tiles, and three boxes to edit them when that is allowed. */
 export function OffTheJobPanel({
   plan,
   actualMinutes,
@@ -93,7 +94,7 @@ export function OffTheJobPanel({
     }
 
     const [plannedHours, durationWeeks, contractualHoursPerWeek] = values;
-    onSave({ plannedHours, durationWeeks, contractualHoursPerWeek });
+    onSave?.({ plannedHours, durationWeeks, contractualHoursPerWeek });
     setDrafts(null);
     setError(null);
   }
@@ -114,14 +115,16 @@ export function OffTheJobPanel({
             Save
           </button>
         ) : (
-          <button
-            key="edit"
-            type="button"
-            onClick={startEditing}
-            className={smallButtonClass}
-          >
-            Edit
-          </button>
+          onSave && (
+            <button
+              key="edit"
+              type="button"
+              onClick={startEditing}
+              className={smallButtonClass}
+            >
+              Edit
+            </button>
+          )
         )
       }
     >

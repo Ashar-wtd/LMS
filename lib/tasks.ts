@@ -66,3 +66,23 @@ export function filterLearnerTasks(
       (!status || task.status === status),
   );
 }
+
+/**
+ * Choices of the "Status" filter on the learner's own task list. They group
+ * the statuses the way a learner thinks of them. "" is "Show all".
+ */
+export const OWN_TASK_GROUPS = [
+  { value: "pending", label: "Pending task" },
+  { value: "completed", label: "Completed" },
+  { value: "active", label: "Active" },
+] as const;
+
+export type OwnTaskGroup = (typeof OWN_TASK_GROUPS)[number]["value"];
+
+/** Whether a task belongs to one of the learner's filter groups. */
+export function isInTaskGroup(task: TrainerTask, group: OwnTaskGroup): boolean {
+  if (group === "completed") return task.status === "complete";
+  if (group === "active") return task.status === "in-progress";
+  // "Pending" is everything still to be finished, the same tasks the banner counts.
+  return task.status !== "complete";
+}

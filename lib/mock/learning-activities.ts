@@ -108,6 +108,8 @@ export async function getLearningActivity(
   activityRef: string,
 ): Promise<LearningActivityDetail | null> {
   const ref = activityRef.toUpperCase();
+  // "new" is where "Create Learning Activity" goes. That page is not designed yet.
+  if (ref === "NEW") return null;
   const isCompleted = COMPLETED_REFS.includes(ref);
   // Whoever is signed in is the one who can sign next.
   const isLearnerSigningNext = !isCompleted && isOwnPortfolio(learnerId);

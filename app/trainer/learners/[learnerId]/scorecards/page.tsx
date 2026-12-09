@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { ScorecardsBoard } from "@/components/trainer/progress/scorecards-board";
-import { getLearningGrowth, getScorecards } from "@/lib/mock/progress";
+import { ScorecardsView } from "@/components/trainer/progress/scorecards-view";
 
 export const metadata: Metadata = {
   title: "Scorecards",
@@ -22,16 +21,5 @@ export default function ScorecardsPage({ params }: PageProps) {
 
 async function Content({ params }: PageProps) {
   const { learnerId } = await params;
-  const [scorecards, growth] = await Promise.all([
-    getScorecards(learnerId),
-    getLearningGrowth(learnerId),
-  ]);
-
-  return (
-    <ScorecardsBoard
-      learnerId={learnerId}
-      scorecards={scorecards}
-      growth={growth}
-    />
-  );
+  return <ScorecardsView learnerId={learnerId} />;
 }

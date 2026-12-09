@@ -10,6 +10,8 @@ interface LongTextFieldProps {
   value?: string;
   onChange?: (value: string) => void;
   rows?: number;
+  /** Grey hint shown while the box is empty. */
+  placeholder?: string;
 }
 
 /**
@@ -24,6 +26,7 @@ export function LongTextField({
   value,
   onChange,
   rows = 5,
+  placeholder = "Write here",
 }: LongTextFieldProps) {
   const id = useId();
 
@@ -43,7 +46,7 @@ export function LongTextField({
         rows={rows}
         value={value}
         onChange={onChange && ((event) => onChange(event.target.value))}
-        placeholder="Write here"
+        placeholder={placeholder}
         className={cn(
           "block w-full resize-y rounded-lg border border-neutral-200 bg-neutral-100 px-4 py-3 text-sm text-neutral-900 outline-none placeholder:text-neutral-400 focus:border-neutral-900",
           !hideLabel && "mt-2",

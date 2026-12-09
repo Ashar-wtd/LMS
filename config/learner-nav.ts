@@ -1,6 +1,8 @@
 import {
   getLearnerPath,
   LEARNER_PORTAL_PATH,
+  LEARNING_JOURNALS_PATH,
+  OWN_EVIDENCE_PATH,
   OWN_PORTFOLIO_ID,
 } from "@/config/learner-portfolio";
 import type { NavItem, PortalLinks, UserMenuItem } from "@/types/navigation";
@@ -14,14 +16,16 @@ const page = (name = "") => getLearnerPath(OWN_PORTFOLIO_ID, name);
 /** Address of a page that only the learner's portal has. */
 const portalPage = (name: string) => `${LEARNER_PORTAL_PATH}/${name}`;
 
+export const LEARNER_COURSES_PATH = portalPage("courses");
+
 export const LEARNER_PORTAL_LINKS: PortalLinks = {
   home: page(),
   tasks: page("tasks"),
   messages: page("messages"),
 };
 
-// TODO: only the dashboard, the plan and the learning activity pages are
-// built for the learner so far. The other links 404 until their designs arrive.
+// TODO: the Help Centre, the pages of the user menu and a few links inside
+// the dashboard are not built for the learner yet. They 404 until designed.
 export const LEARNER_NAV_ITEMS: NavItem[] = [
   {
     label: "Dashboard",
@@ -35,6 +39,8 @@ export const LEARNER_NAV_ITEMS: NavItem[] = [
       { label: "Dashboard", href: page("forms") },
       { label: "Plan Of Activity/action", href: page("plan-of-activity") },
       { label: "Learning Activities", href: page("learning-activities") },
+      { label: "Progress Review Details", href: page("progress-reviews") },
+      { label: "Unit", href: page("learning-aim/units") },
     ],
   },
   {
@@ -48,20 +54,53 @@ export const LEARNER_NAV_ITEMS: NavItem[] = [
   },
   {
     label: "Evidence",
-    href: page("learning-activity-evidence"),
+    href: OWN_EVIDENCE_PATH,
     icon: "evidence",
+    breadcrumbParent: "Dashboards",
   },
   {
     label: "Learning Journals",
-    href: portalPage("learning-journals"),
+    href: LEARNING_JOURNALS_PATH,
     icon: "journals",
+    breadcrumbParent: "Dashboards",
+    subPages: [{ label: "Timesheets", href: page("timesheet") }],
   },
-  { label: "Scorecard", href: page("scorecards"), icon: "scorecard" },
-  { label: "Classroom", href: portalPage("classroom"), icon: "classroom" },
-  { label: "Progress", href: page("progress-detail"), icon: "progress" },
-  { label: "Resources", href: portalPage("resources"), icon: "resources" },
-  { label: "Help Centre", href: portalPage("help"), icon: "help" },
-  { label: "Message", href: page("messages"), icon: "message" },
+  {
+    label: "Scorecard",
+    href: page("scorecards"),
+    icon: "scorecard",
+    breadcrumbParent: "Dashboards",
+  },
+  {
+    label: "Courses",
+    href: LEARNER_COURSES_PATH,
+    icon: "classroom",
+    breadcrumbParent: "Dashboards",
+  },
+  {
+    label: "Progress",
+    href: page("progress-detail"),
+    icon: "progress",
+    breadcrumbParent: "Dashboards",
+  },
+  {
+    label: "Resources",
+    href: portalPage("resources"),
+    icon: "resources",
+    breadcrumbParent: "Dashboards",
+  },
+  {
+    label: "Help Centre",
+    href: portalPage("help"),
+    icon: "help",
+    breadcrumbParent: "Dashboards",
+  },
+  {
+    label: "Message",
+    href: page("messages"),
+    icon: "message",
+    breadcrumbParent: "Dashboards",
+  },
 ];
 
 export const LEARNER_USER_MENU_ITEMS: UserMenuItem[] = [

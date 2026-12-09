@@ -37,3 +37,11 @@ export function formatWeekdayDate(iso: string): string {
   const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
   return `${WEEKDAYS[weekday]} ${formatShortDate(iso)}`;
 }
+
+/** "10:22" becomes "10:22 AM", and "13:05" becomes "01:05 PM". */
+export function formatTime12h(time: string): string {
+  const [hours, minutes] = time.split(":").map(Number);
+  const hour12 = hours % 12 || 12;
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${pad(hour12)}:${pad(minutes)} ${hours < 12 ? "AM" : "PM"}`;
+}
