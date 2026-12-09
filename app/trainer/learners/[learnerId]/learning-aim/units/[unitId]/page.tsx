@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { UnitDetailView } from "@/components/trainer/units/unit-detail-view";
-import { getLearningAimPath } from "@/config/learner-portfolio";
-import { getLearnerUnit } from "@/lib/mock/learning-aims";
+import { UnitView } from "@/components/trainer/units/unit-view";
 
 export const metadata: Metadata = {
   title: "Unit Outcomes and Criteria",
@@ -24,14 +21,5 @@ export default function LearnerUnitPage({ params }: PageProps) {
 
 async function Content({ params }: PageProps) {
   const { learnerId, unitId } = await params;
-  const unit = await getLearnerUnit(unitId);
-  if (!unit) notFound();
-
-  return (
-    <UnitDetailView
-      unit={unit}
-      backHref={getLearningAimPath(learnerId, "units")}
-      backLabel="Back to units"
-    />
-  );
+  return <UnitView learnerId={learnerId} unitId={unitId} />;
 }

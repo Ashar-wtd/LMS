@@ -12,29 +12,28 @@ import type { PlanComment } from "@/types/visits";
 
 interface CommentBoxProps {
   comments: PlanComment[];
-  /** The signed-in trainer, who the new comments are from. */
-  trainerName: string;
-  /** The learner, who the new comments are to. */
-  learnerName: string;
-  sender: {
+  /** Whoever is signed in, who the new comments are from. */
+  sender: CommentParty;
+  /** Who the new comments are to. */
+  recipient: CommentParty;
+}
+
+/** Someone a comment is from or to. */
+export interface CommentParty {
   name: string;
+  /** E.g. "Trainer". */
   role: string;
-};
-  recipient: {
-  name: string;
-  role: string;
-};
 }
 
 /**
- * The comments so far, and a box to send the learner another one.
+ * The comments so far, and a box to send another one.
  * TODO: nothing is sent to a server yet. `handleSend` is where the comment
  * should go to the API.
  */
 export function CommentBox({
   comments: initialComments,
-  trainerName,
-  learnerName,
+  sender,
+  recipient,
 }: CommentBoxProps) {
   const [comments, setComments] = useState(initialComments);
   const [draft, setDraft] = useState("");
@@ -51,10 +50,10 @@ export function CommentBox({
       ...comments,
       {
         id: `new-${comments.length + 1}`,
-        fromName: trainerName,
-        fromRole: "Trainer",
-        toName: learnerName,
-        toRole: "Learner",
+        fromName: sender.name,
+        fromRole: sender.role,
+        toName: recipient.name,
+        toRole: recipient.role,
         sentAt: getLocalIsoNow(),
         isRead: false,
         text,
